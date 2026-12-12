@@ -22,21 +22,22 @@ import AppKit
   #if os(iOS)
   let presentation: IOSLocalMediaPresentation
   init(messenger: FlutterBinaryMessenger, actions: NotificationActions,
-       receivedAudio: AppleRegisteredAudioSource? = nil) {
+       receivedAudio: AppleRegisteredAudioSource? = nil, textures: FlutterTextureRegistry? = nil) {
     self.receivedAudio = receivedAudio
     presentation = IOSLocalMediaPresentation(actions: actions)
     let nativeHost = LocalMediaHost(platform: presentation, clock: Self.continuousMs)
     host = nativeHost
-    recording = AppleRecordingBridge(messenger: messenger, host: nativeHost, audio: receivedAudio)
+    recording = AppleRecordingBridge(messenger: messenger, host: nativeHost, audio: receivedAudio, textures: textures)
     channel = FlutterMethodChannel(name: "fr.pmietlicki.nonetchat/local_media", binaryMessenger: messenger)
     connect()
   }
   #else
-  init(messenger: FlutterBinaryMessenger, receivedAudio: AppleRegisteredAudioSource? = nil) {
+  init(messenger: FlutterBinaryMessenger, receivedAudio: AppleRegisteredAudioSource? = nil,
+       textures: FlutterTextureRegistry? = nil) {
     self.receivedAudio = receivedAudio
     let nativeHost = LocalMediaHost(platform: MacLocalMediaPresentation(), clock: Self.continuousMs)
     host = nativeHost
-    recording = AppleRecordingBridge(messenger: messenger, host: nativeHost, audio: receivedAudio)
+    recording = AppleRecordingBridge(messenger: messenger, host: nativeHost, audio: receivedAudio, textures: textures)
     channel = FlutterMethodChannel(name: "fr.pmietlicki.nonetchat/local_media", binaryMessenger: messenger)
     connect()
   }
@@ -76,6 +77,9 @@ import AppKit
   }
 
   private func handle(_ call: FlutterMethodCall) async -> Any? {
+    if call.method == "recordingCapabilities" {
+      return AppleRecordingBridge.videoEnabled ? 2 : 1
+    }
     if call.method == "protectRecordings" {
       guard let args = call.arguments as? [String: Any],
             let version = args["version"] as? NSNumber,
@@ -115,12 +119,19 @@ import AppKit
       guard let nonce = args["recordingToken"] as? String, let on = Self.flag(args, "on") else {
         return Self.failure()
       }
+      let kind: LocalMediaHost.RecordingKind
+      if let supplied = args["recordingKind"] {
+        guard AppleRecordingBridge.videoEnabled, supplied as? String == "audioVideo" else {
+          return Self.failure()
+        }
+        kind = .audioVideo
+      } else { kind = .audio }
       if on {
         guard let body = args["body"] as? String else { return Self.failure() }
-        return await host.showRecording(key, nonce: nonce, body: body)
+        return await host.showRecording(key, nonce: nonce, kind: kind, body: body)
       }
       guard !recording.owns(key, nonce: nonce) else { return Self.failure() }
-      return await host.hideRecording(key, nonce: nonce)
+      return await host.hideRecording(key, nonce: nonce, kind: kind)
     case "release": return await host.release(key) ? nil : Self.failure()
     default: return FlutterMethodNotImplemented
     }

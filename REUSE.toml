@@ -261,14 +261,14 @@ SPDX-License-Identifier = "Apache-2.0 AND BSD-3-Clause"
 [[annotations]]
 path = ["macos/Runner/Configs/Debug.xcconfig"]
 precedence = "aggregate"
-SPDX-FileCopyrightText = ["2014 The Flutter Authors"]
-SPDX-License-Identifier = "BSD-3-Clause"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)", "2014 The Flutter Authors"]
+SPDX-License-Identifier = "Apache-2.0 AND BSD-3-Clause"
 
 [[annotations]]
 path = ["macos/Runner/Configs/Release.xcconfig"]
 precedence = "aggregate"
-SPDX-FileCopyrightText = ["2014 The Flutter Authors"]
-SPDX-License-Identifier = "BSD-3-Clause"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)", "2014 The Flutter Authors"]
+SPDX-License-Identifier = "Apache-2.0 AND BSD-3-Clause"
 
 [[annotations]]
 path = ["macos/Runner/Configs/Warnings.xcconfig"]
@@ -583,6 +583,462 @@ SPDX-FileCopyrightText = ["2014 The Flutter Authors"]
 SPDX-License-Identifier = "BSD-3-Clause"
 
 [[annotations]]
+path = ["apple/AppleRecordingVideoPreview.swift"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["apple/AppleTalkiePcmOutput.swift"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["apple/AppleVideoInspection.swift"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["apple/DeferredPrekeyFiles.swift"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["apple/RecordingVideoQueue.swift"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["apple/RecordingVideoWorker.swift"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["macos/Runner/ceb.lproj/InfoPlist.strings"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["macos/Runner/jv.lproj/InfoPlist.strings"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["native/private_internet/curve.c"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/COPYING"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/include/secp256k1.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/include/secp256k1_ecdh.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/include/secp256k1_extrakeys.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/include/secp256k1_preallocated.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/include/secp256k1_schnorrsig.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/assumptions.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2020 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/checkmem.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2022 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecdsa.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecdsa_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013-2015 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/eckey.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/eckey_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014, 2017 Pieter Wuille, Andrew Poelstra"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult_compute_table.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014, 2017, 2021 Pieter Wuille, Andrew Poelstra, Jonas Nick, Russell O'Connor"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult_compute_table_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014, 2017, 2021 Pieter Wuille, Andrew Poelstra, Jonas Nick, Russell O'Connor"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult_const.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2015 Andrew Poelstra"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult_const_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2015, 2022 Pieter Wuille, Andrew Poelstra"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult_gen.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["Pieter Wuille, Peter Dettman"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult_gen_compute_table.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["Pieter Wuille, Gregory Maxwell"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult_gen_compute_table_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["Pieter Wuille, Gregory Maxwell, Peter Dettman"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult_gen_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["Pieter Wuille, Gregory Maxwell, Peter Dettman"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/ecmult_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014, 2017 Pieter Wuille, Andrew Poelstra, Jonas Nick"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/field.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/field_10x26.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/field_10x26_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/field_5x52.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/field_5x52_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/field_5x52_int128_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/field_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/group.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/group_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/hash.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/hash_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/hsort.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2021 Russell O'Connor, Jonas Nick"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/hsort_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2021 Russell O'Connor, Jonas Nick"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/int128.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/int128_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/int128_native.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/int128_native_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/int128_struct.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/int128_struct_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/modinv32.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2020 Peter Dettman"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/modinv32_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2020 Peter Dettman"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/modinv64.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2020 Peter Dettman"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/modinv64_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2020 Peter Dettman"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/modules/ecdh/main_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2015 Andrew Poelstra"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/modules/extrakeys/main_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2020 Jonas Nick"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/modules/schnorrsig/main_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2018-2020 Andrew Poelstra, Jonas Nick"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/precomputed_ecmult.c"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014, 2017, 2021 Pieter Wuille, Andrew Poelstra, Jonas Nick, Russell O'Connor"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/precomputed_ecmult.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014, 2017, 2021 Pieter Wuille, Andrew Poelstra, Jonas Nick, Russell O'Connor"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/precomputed_ecmult_gen.c"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014, 2015, 2021 Thomas Daede, Cory Fields, Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/precomputed_ecmult_gen.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014, 2015, 2021 Thomas Daede, Cory Fields, Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scalar.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scalar_4x64.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scalar_4x64_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scalar_8x32.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scalar_8x32_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scalar_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scalar_low.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2015, 2022 Andrew Poelstra, Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scalar_low_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2015 Andrew Poelstra"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scratch.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2017 Andrew Poelstra"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/scratch_impl.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2017 Andrew Poelstra"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/secp256k1.c"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013-2015 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/selftest.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2020 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/unit_test.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/util.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013, 2014 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["native/private_internet/secp256k1/src/util_local_visibility.h"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 Pieter Wuille"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
 path = ["README.md", "SECURITY.md", "SOURCE.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["2025-2026 Pascal Mietlicki (COVOIT.NC)"]
@@ -591,5 +1047,5 @@ SPDX-License-Identifier = "Apache-2.0"
 [[annotations]]
 path = ["NOTICE"]
 precedence = "aggregate"
-SPDX-FileCopyrightText = ["2025 Apple Inc.", "2025-2026 Pascal Mietlicki (COVOIT.NC)"]
+SPDX-FileCopyrightText = ["2013 Pieter Wuille", "2025 Apple Inc.", "2025-2026 Pascal Mietlicki (COVOIT.NC)"]
 SPDX-License-Identifier = "Apache-2.0 AND MIT"

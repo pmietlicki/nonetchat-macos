@@ -16,38 +16,58 @@
       "transform": "copy"
     },
     "apple/AppleLocalMediaPlugin.swift": {
-      "sha256": "94f2c6890918b4ddf450e163c291005aa6c7e67e24d3dac047891a9fa96f9a40",
-      "sourceSha256": "94f2c6890918b4ddf450e163c291005aa6c7e67e24d3dac047891a9fa96f9a40",
+      "sha256": "36faf8d33a16d8cb66d4e9225d35cac6a8daf33d015c4bd1dc622ceee64720ca",
+      "sourceSha256": "36faf8d33a16d8cb66d4e9225d35cac6a8daf33d015c4bd1dc622ceee64720ca",
       "transform": "copy"
     },
     "apple/AppleReceivedAudioSources.swift": {
-      "sha256": "f16e6bcef3eb49df1e5c90e43230062786fb4cec454a450ece074991efdf4bd5",
-      "sourceSha256": "f16e6bcef3eb49df1e5c90e43230062786fb4cec454a450ece074991efdf4bd5",
+      "sha256": "1f15ff7a1ae465bae0ea896e6dd17c908b4a8891fd09e10fc204671c317b3cfe",
+      "sourceSha256": "1f15ff7a1ae465bae0ea896e6dd17c908b4a8891fd09e10fc204671c317b3cfe",
       "transform": "copy"
     },
     "apple/AppleRecordingBridge.swift": {
-      "sha256": "a4826be1a74e4e1161db923d5219920cb4d8cbfe8941ebffb70c8fff2a44d985",
-      "sourceSha256": "a4826be1a74e4e1161db923d5219920cb4d8cbfe8941ebffb70c8fff2a44d985",
+      "sha256": "9cf7edb43164f29a8cd574eeecf757562a7fbab08962c35ea3f6639f664cc561",
+      "sourceSha256": "9cf7edb43164f29a8cd574eeecf757562a7fbab08962c35ea3f6639f664cc561",
       "transform": "copy"
     },
     "apple/AppleRecordingCapture.swift": {
-      "sha256": "e40041fdf4c1d9955f784a0708ff8be0ef2d39fb0e627789b90dcf22b875004f",
-      "sourceSha256": "e40041fdf4c1d9955f784a0708ff8be0ef2d39fb0e627789b90dcf22b875004f",
+      "sha256": "4a07dd3db58a3125e56c735be3306adb9c23790bfcbc7ccb7be06a0e71c04e20",
+      "sourceSha256": "4a07dd3db58a3125e56c735be3306adb9c23790bfcbc7ccb7be06a0e71c04e20",
       "transform": "copy"
     },
     "apple/AppleRecordingRenderer.swift": {
-      "sha256": "1ea0c4aa86cfe8e12a0fc3ddcd27552a03a8e4743f6e242d2991cf6a0cac1e33",
-      "sourceSha256": "1ea0c4aa86cfe8e12a0fc3ddcd27552a03a8e4743f6e242d2991cf6a0cac1e33",
+      "sha256": "a27adfe18ee5435edf4eee48799f370268c542a51c9db4f551611c199b7a3971",
+      "sourceSha256": "a27adfe18ee5435edf4eee48799f370268c542a51c9db4f551611c199b7a3971",
+      "transform": "copy"
+    },
+    "apple/AppleRecordingVideoPreview.swift": {
+      "sha256": "bf2a51fd59780fac437311ffd92451c68b0d75c78c2988fe419622edcb6aa80e",
+      "sourceSha256": "bf2a51fd59780fac437311ffd92451c68b0d75c78c2988fe419622edcb6aa80e",
+      "transform": "copy"
+    },
+    "apple/AppleTalkiePcmOutput.swift": {
+      "sha256": "cc23d7130cba212c26fc689a90e0d8611d94a4e6769d1a4b6ff0e75802f2b573",
+      "sourceSha256": "cc23d7130cba212c26fc689a90e0d8611d94a4e6769d1a4b6ff0e75802f2b573",
+      "transform": "copy"
+    },
+    "apple/AppleVideoInspection.swift": {
+      "sha256": "1f4996fb5800c3ef3b988706d06505461c18d398c85b08dfd308e136a796f405",
+      "sourceSha256": "1f4996fb5800c3ef3b988706d06505461c18d398c85b08dfd308e136a796f405",
       "transform": "copy"
     },
     "apple/AppleWebRTCRegistration.swift": {
-      "sha256": "b5b95dd55e130641bb721dd062dacc429465bfe5d020913145a6ce62f85f83fe",
-      "sourceSha256": "b5b95dd55e130641bb721dd062dacc429465bfe5d020913145a6ce62f85f83fe",
+      "sha256": "e81dc88cf3ae05d9bbeb81201e3b67f4dadad0993e07c8d9fefba43ec7e5fd3f",
+      "sourceSha256": "e81dc88cf3ae05d9bbeb81201e3b67f4dadad0993e07c8d9fefba43ec7e5fd3f",
       "transform": "copy"
     },
     "apple/ArrivalNotifications.swift": {
-      "sha256": "efaf42d5549776567118431ad744493c75a92e12094c21d18b01c106c7a6a8f3",
-      "sourceSha256": "efaf42d5549776567118431ad744493c75a92e12094c21d18b01c106c7a6a8f3",
+      "sha256": "8ec95e117088ab18c418e1b555a8c1156d0de4847379166587b458fc60caf500",
+      "sourceSha256": "8ec95e117088ab18c418e1b555a8c1156d0de4847379166587b458fc60caf500",
+      "transform": "copy"
+    },
+    "apple/DeferredPrekeyFiles.swift": {
+      "sha256": "081616a19751bb1b17ebba565971b924ed88be47e4b3411b6baa05210d618835",
+      "sourceSha256": "081616a19751bb1b17ebba565971b924ed88be47e4b3411b6baa05210d618835",
       "transform": "copy"
     },
     "apple/IOSLocalMediaPresentation.swift": {
@@ -56,13 +76,13 @@
       "transform": "copy"
     },
     "apple/LocalMediaHost.swift": {
-      "sha256": "ac7c727d4213a802abd0b90cbf6f616932da4a99b6b402a84994b0b2629ca490",
-      "sourceSha256": "ac7c727d4213a802abd0b90cbf6f616932da4a99b6b402a84994b0b2629ca490",
+      "sha256": "1f8446aaa91829c4079e2df0b764a400a95f03808aa9056f886362914be16bb3",
+      "sourceSha256": "1f8446aaa91829c4079e2df0b764a400a95f03808aa9056f886362914be16bb3",
       "transform": "copy"
     },
     "apple/LocalMediaOwnership.swift": {
-      "sha256": "4a4a8565b8fb23fdb2ef2c11629e0afce4dba1dae03ec3abd9d2e0d6fa52692e",
-      "sourceSha256": "4a4a8565b8fb23fdb2ef2c11629e0afce4dba1dae03ec3abd9d2e0d6fa52692e",
+      "sha256": "6eec11372f6f9b5d0f372ca304625bb5fb9fa5f360fc1c016e42705f8de79be4",
+      "sourceSha256": "6eec11372f6f9b5d0f372ca304625bb5fb9fa5f360fc1c016e42705f8de79be4",
       "transform": "copy"
     },
     "apple/MacLocalMediaPresentation.swift": {
@@ -71,18 +91,18 @@
       "transform": "copy"
     },
     "apple/NotificationActions.swift": {
-      "sha256": "48628f886c2de79fe0ad07038dd3e769b2d47c3286310aea80ba8e0dab3d7ec5",
-      "sourceSha256": "48628f886c2de79fe0ad07038dd3e769b2d47c3286310aea80ba8e0dab3d7ec5",
+      "sha256": "efcfda86d234c6677f476087ec75d7fc842682a0e0b11982a51e9f86000ad265",
+      "sourceSha256": "efcfda86d234c6677f476087ec75d7fc842682a0e0b11982a51e9f86000ad265",
       "transform": "copy"
     },
     "apple/ReceivedAudioSources.swift": {
-      "sha256": "82ce42904afaf8f71c70c381cd591c8d9410523feeeff1715fd9d28332de73df",
-      "sourceSha256": "82ce42904afaf8f71c70c381cd591c8d9410523feeeff1715fd9d28332de73df",
+      "sha256": "46e5b57fb6a6c517a331820bab9a61b7b1cf853a9e92713a2ed48f7482f9b919",
+      "sourceSha256": "46e5b57fb6a6c517a331820bab9a61b7b1cf853a9e92713a2ed48f7482f9b919",
       "transform": "copy"
     },
     "apple/RecordingAacWorker.swift": {
-      "sha256": "25b3fef7b4a3fa296d7fef557512588e24706c6727eecbca9eafa4b1927ea26c",
-      "sourceSha256": "25b3fef7b4a3fa296d7fef557512588e24706c6727eecbca9eafa4b1927ea26c",
+      "sha256": "5d931d6db9b59cba82307a22a3cbaa5e3ceef444c70591c25f9c3a40c98ed549",
+      "sourceSha256": "5d931d6db9b59cba82307a22a3cbaa5e3ceef444c70591c25f9c3a40c98ed549",
       "transform": "copy"
     },
     "apple/RecordingBackupPolicy.swift": {
@@ -96,18 +116,28 @@
       "transform": "copy"
     },
     "apple/RecordingContainer.swift": {
-      "sha256": "fc750d80ef4fd06be113ee9230f04b8c12d5bf48f4a2f786f33cdad0a0909fa9",
-      "sourceSha256": "fc750d80ef4fd06be113ee9230f04b8c12d5bf48f4a2f786f33cdad0a0909fa9",
+      "sha256": "1ea909f815b7f5654c3212bb6e6c8a33df321f71d069e151ed94b406c6dea128",
+      "sourceSha256": "1ea909f815b7f5654c3212bb6e6c8a33df321f71d069e151ed94b406c6dea128",
       "transform": "copy"
     },
     "apple/RecordingOutputFile.swift": {
-      "sha256": "b0bb0437ffbe4f8b826d81e3f96eb2c1ad8533335f632617c6545374c05f55af",
-      "sourceSha256": "b0bb0437ffbe4f8b826d81e3f96eb2c1ad8533335f632617c6545374c05f55af",
+      "sha256": "d718362662792693305009347f19e01849ec2bc4c6ddd8f4a56a60d3156ec260",
+      "sourceSha256": "d718362662792693305009347f19e01849ec2bc4c6ddd8f4a56a60d3156ec260",
       "transform": "copy"
     },
     "apple/RecordingPcmQueue.swift": {
-      "sha256": "d5d8412c4b40e7d9e0d71d3226a5b39a76084a57cf11a4dd2e0720670f0fe53f",
-      "sourceSha256": "d5d8412c4b40e7d9e0d71d3226a5b39a76084a57cf11a4dd2e0720670f0fe53f",
+      "sha256": "5f8570107948cd4c91d21e1191a5a6a197183549e6444ecc9f512dcd7d7c4cd7",
+      "sourceSha256": "5f8570107948cd4c91d21e1191a5a6a197183549e6444ecc9f512dcd7d7c4cd7",
+      "transform": "copy"
+    },
+    "apple/RecordingVideoQueue.swift": {
+      "sha256": "00f13b35eb24562ab13756cda93013c4669901f7678a95f8206eac270a32a33b",
+      "sourceSha256": "00f13b35eb24562ab13756cda93013c4669901f7678a95f8206eac270a32a33b",
+      "transform": "copy"
+    },
+    "apple/RecordingVideoWorker.swift": {
+      "sha256": "545857bc57ba5c1f564b303a38f478e3c695c9f093a605fad81a2993e56ab89a",
+      "sourceSha256": "545857bc57ba5c1f564b303a38f478e3c695c9f093a605fad81a2993e56ab89a",
       "transform": "copy"
     },
     "apple/RegisteredPluginSource.swift": {
@@ -131,13 +161,13 @@
       "transform": "copy"
     },
     "macos/Flutter/GeneratedPluginRegistrant.swift": {
-      "sha256": "e29df94f1267134a73296587179d34418a213f5d03e9d4e3d9062dce1263f1a3",
-      "sourceSha256": "e29df94f1267134a73296587179d34418a213f5d03e9d4e3d9062dce1263f1a3",
+      "sha256": "3f08a45570097064fc397b72737734e5ce3cf6b8dc7311476f41acad84f089cf",
+      "sourceSha256": "3f08a45570097064fc397b72737734e5ce3cf6b8dc7311476f41acad84f089cf",
       "transform": "copy"
     },
     "macos/Runner.xcodeproj/project.pbxproj": {
-      "sha256": "39f9a4b60c454ecc0be77924e399119814f42b5b0a5ea9bbbed0eff8d170a223",
-      "sourceSha256": "39f9a4b60c454ecc0be77924e399119814f42b5b0a5ea9bbbed0eff8d170a223",
+      "sha256": "cf5b44281dbb126b2ed6d759bb05d054a628df90ec21a2f98457f38588560cc7",
+      "sourceSha256": "cf5b44281dbb126b2ed6d759bb05d054a628df90ec21a2f98457f38588560cc7",
       "transform": "copy"
     },
     "macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist": {
@@ -216,13 +246,13 @@
       "transform": "copy"
     },
     "macos/Runner/Configs/Debug.xcconfig": {
-      "sha256": "8067d533ef6593760baad9a9855a786a7a77470fcc3f0925ec04fe43bc1ac4b0",
-      "sourceSha256": "8067d533ef6593760baad9a9855a786a7a77470fcc3f0925ec04fe43bc1ac4b0",
+      "sha256": "98ba09f0b1db88875c2dbf391a3ed687820fec05cb3c9ad94b516b063f689892",
+      "sourceSha256": "98ba09f0b1db88875c2dbf391a3ed687820fec05cb3c9ad94b516b063f689892",
       "transform": "copy"
     },
     "macos/Runner/Configs/Release.xcconfig": {
-      "sha256": "7a6a4b4d973a23052fa0a0388dd261e32d311d7b66ba1bfc3b914b361808ac61",
-      "sourceSha256": "7a6a4b4d973a23052fa0a0388dd261e32d311d7b66ba1bfc3b914b361808ac61",
+      "sha256": "a320dd57843f959e5e0adb02d73bee4ca0fce2a56a895486480440e27d6567df",
+      "sourceSha256": "a320dd57843f959e5e0adb02d73bee4ca0fce2a56a895486480440e27d6567df",
       "transform": "copy"
     },
     "macos/Runner/Configs/Warnings.xcconfig": {
@@ -236,13 +266,13 @@
       "transform": "copy"
     },
     "macos/Runner/Info.plist": {
-      "sha256": "f2756e6bff6ea2b8c3f3d186fe6204fe928843504f5a0e50d512e558f4c86a74",
-      "sourceSha256": "f2756e6bff6ea2b8c3f3d186fe6204fe928843504f5a0e50d512e558f4c86a74",
+      "sha256": "f7bade6bfa709084c0588f255599b6d0467fd732b5dcc5b217cc87c922cba26d",
+      "sourceSha256": "f7bade6bfa709084c0588f255599b6d0467fd732b5dcc5b217cc87c922cba26d",
       "transform": "copy"
     },
     "macos/Runner/MainFlutterWindow.swift": {
-      "sha256": "8adda5738b224e60eae6d7ef6536474e219f463e26f58801ec8f80531f6e9f33",
-      "sourceSha256": "8adda5738b224e60eae6d7ef6536474e219f463e26f58801ec8f80531f6e9f33",
+      "sha256": "861f49325b45cdee6128c325811d3d872d1ca127682414e5bedd93ad5c74f740",
+      "sourceSha256": "861f49325b45cdee6128c325811d3d872d1ca127682414e5bedd93ad5c74f740",
       "transform": "copy"
     },
     "macos/Runner/PrivacyInfo.xcprivacy": {
@@ -263,6 +293,11 @@
     "macos/Runner/bn.lproj/InfoPlist.strings": {
       "sha256": "3b892338244fc3e4737422d44ac5f76a596b69e46b05646719603c85564b3fde",
       "sourceSha256": "3b892338244fc3e4737422d44ac5f76a596b69e46b05646719603c85564b3fde",
+      "transform": "copy"
+    },
+    "macos/Runner/ceb.lproj/InfoPlist.strings": {
+      "sha256": "517799a48a616d4e0fc1448205c5c205bbec2e1501778fff0c24f0c35d59d808",
+      "sourceSha256": "517799a48a616d4e0fc1448205c5c205bbec2e1501778fff0c24f0c35d59d808",
       "transform": "copy"
     },
     "macos/Runner/cs.lproj/InfoPlist.strings": {
@@ -338,6 +373,11 @@
     "macos/Runner/ja.lproj/InfoPlist.strings": {
       "sha256": "a282ab1849c7b725b74f81f6707431d1efa8d258d395def2bcae5cab772e34c7",
       "sourceSha256": "a282ab1849c7b725b74f81f6707431d1efa8d258d395def2bcae5cab772e34c7",
+      "transform": "copy"
+    },
+    "macos/Runner/jv.lproj/InfoPlist.strings": {
+      "sha256": "fab308d277768d91579f939269355d450720ca4a74dc62570a5e0f0be55c4dd1",
+      "sourceSha256": "fab308d277768d91579f939269355d450720ca4a74dc62570a5e0f0be55c4dd1",
       "transform": "copy"
     },
     "macos/Runner/ka.lproj/InfoPlist.strings": {
@@ -484,10 +524,350 @@
       "sha256": "6bc180bc77c7def7a21d197233e25dff42cc493ab9d294632edafc18fdf0ac44",
       "sourceSha256": "6bc180bc77c7def7a21d197233e25dff42cc493ab9d294632edafc18fdf0ac44",
       "transform": "copy"
+    },
+    "native/private_internet/curve.c": {
+      "sha256": "8ba22dd6fcdbae41a3f5e5f928aa5da340745b691e094d7fdb57c2048e939bd9",
+      "sourceSha256": "8ba22dd6fcdbae41a3f5e5f928aa5da340745b691e094d7fdb57c2048e939bd9",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/COPYING": {
+      "sha256": "a735999c7e5649df6fcda6fb06ab97435851c392b1b93494ae8725f37441632f",
+      "sourceSha256": "a735999c7e5649df6fcda6fb06ab97435851c392b1b93494ae8725f37441632f",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/include/secp256k1.h": {
+      "sha256": "b20af3448985fa64e61b07cc9937f23f873e40e38a6cde169ad4ee4af55cd830",
+      "sourceSha256": "b20af3448985fa64e61b07cc9937f23f873e40e38a6cde169ad4ee4af55cd830",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/include/secp256k1_ecdh.h": {
+      "sha256": "ad314d14cb79a79d4113862f21e0deccf37962db7811c801dab2899f91dd8222",
+      "sourceSha256": "ad314d14cb79a79d4113862f21e0deccf37962db7811c801dab2899f91dd8222",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/include/secp256k1_extrakeys.h": {
+      "sha256": "7c3468c9fd192ad152c5cf042cb44938961d752fcf19966123ce6a5e3fd31637",
+      "sourceSha256": "7c3468c9fd192ad152c5cf042cb44938961d752fcf19966123ce6a5e3fd31637",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/include/secp256k1_preallocated.h": {
+      "sha256": "b7283d4cc9c13bb2572dc92e69cea76f3270403baf5748ea4d91a1064b951b85",
+      "sourceSha256": "b7283d4cc9c13bb2572dc92e69cea76f3270403baf5748ea4d91a1064b951b85",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/include/secp256k1_schnorrsig.h": {
+      "sha256": "9b72c2199046d815df533d61a0287c1f4ca73cdef2195666c0c57d284e0c84cc",
+      "sourceSha256": "9b72c2199046d815df533d61a0287c1f4ca73cdef2195666c0c57d284e0c84cc",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/assumptions.h": {
+      "sha256": "cc875f356cc8f7f272def71f7d7261e44cc27a18a5b668cd8192c84d238e4e68",
+      "sourceSha256": "cc875f356cc8f7f272def71f7d7261e44cc27a18a5b668cd8192c84d238e4e68",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/checkmem.h": {
+      "sha256": "f367089bffa53b8998047de2f718f75d627dad549a1e5dc2a9ce9ab9f581ffe8",
+      "sourceSha256": "f367089bffa53b8998047de2f718f75d627dad549a1e5dc2a9ce9ab9f581ffe8",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecdsa.h": {
+      "sha256": "f97753416b0971133ad9d8acf9af02259931d0285a0333a9753201a353070ef6",
+      "sourceSha256": "f97753416b0971133ad9d8acf9af02259931d0285a0333a9753201a353070ef6",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecdsa_impl.h": {
+      "sha256": "883ad9ac4dfa224a1cc97bc2a4cc09b1078545a1632917dac2524a18ba4e53ee",
+      "sourceSha256": "883ad9ac4dfa224a1cc97bc2a4cc09b1078545a1632917dac2524a18ba4e53ee",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/eckey.h": {
+      "sha256": "cf511599285faecd27ace6191eca3945d85bc852b11076a1b1727759a6b03056",
+      "sourceSha256": "cf511599285faecd27ace6191eca3945d85bc852b11076a1b1727759a6b03056",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/eckey_impl.h": {
+      "sha256": "4d327c593520c3f60f7b86d407df0870c26cf58037e4156ba8f92258304fd6b6",
+      "sourceSha256": "4d327c593520c3f60f7b86d407df0870c26cf58037e4156ba8f92258304fd6b6",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult.h": {
+      "sha256": "1e87f35efb7e7e5b6ea1d6ec22bbaeab33ccd4eacc41a9092ee518ece9237ced",
+      "sourceSha256": "1e87f35efb7e7e5b6ea1d6ec22bbaeab33ccd4eacc41a9092ee518ece9237ced",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult_compute_table.h": {
+      "sha256": "5a8ce69b18d777c3ad608ef173fd6a47c75b9c37bc6801f19ca4c44eb4b9f8f6",
+      "sourceSha256": "5a8ce69b18d777c3ad608ef173fd6a47c75b9c37bc6801f19ca4c44eb4b9f8f6",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult_compute_table_impl.h": {
+      "sha256": "6082339f616cd5a628300df24e66353c1374a117e24ddd474fe6151dbc620d60",
+      "sourceSha256": "6082339f616cd5a628300df24e66353c1374a117e24ddd474fe6151dbc620d60",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult_const.h": {
+      "sha256": "4705e7baabcbf8fd1853f8cef45a7f6a3075b98925d91cc209afda2c956942ba",
+      "sourceSha256": "4705e7baabcbf8fd1853f8cef45a7f6a3075b98925d91cc209afda2c956942ba",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult_const_impl.h": {
+      "sha256": "07238bcf17c3292bb8198f7f37baf068bdc9a6a57f843c439e220eb08f400607",
+      "sourceSha256": "07238bcf17c3292bb8198f7f37baf068bdc9a6a57f843c439e220eb08f400607",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult_gen.h": {
+      "sha256": "b15359caff9a96a348d23305b20b6b0f24d667d2614e3e078b0749e3aaedeb75",
+      "sourceSha256": "b15359caff9a96a348d23305b20b6b0f24d667d2614e3e078b0749e3aaedeb75",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult_gen_compute_table.h": {
+      "sha256": "51eb54b0cb7b49b25cf751efb2799322d73c97bc9bdd2a263feff2d2d6eeff9f",
+      "sourceSha256": "51eb54b0cb7b49b25cf751efb2799322d73c97bc9bdd2a263feff2d2d6eeff9f",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult_gen_compute_table_impl.h": {
+      "sha256": "9ae524743bb5871bff7e41e48b61218336b1919769132aafa944283ef1bb88f2",
+      "sourceSha256": "9ae524743bb5871bff7e41e48b61218336b1919769132aafa944283ef1bb88f2",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult_gen_impl.h": {
+      "sha256": "a97fb72b41a12644520c09e9290346e7bd52c48492a74d6c90613e869163f88b",
+      "sourceSha256": "a97fb72b41a12644520c09e9290346e7bd52c48492a74d6c90613e869163f88b",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/ecmult_impl.h": {
+      "sha256": "ce70d26cb987c9bb2a2477389459437fc2831546c9c14404b58cf7ed07f32cc1",
+      "sourceSha256": "ce70d26cb987c9bb2a2477389459437fc2831546c9c14404b58cf7ed07f32cc1",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/field.h": {
+      "sha256": "4a044d83637686a021448c152bcef029337af9c53ce5d70983b73fa450b58ffc",
+      "sourceSha256": "4a044d83637686a021448c152bcef029337af9c53ce5d70983b73fa450b58ffc",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/field_10x26.h": {
+      "sha256": "ba9a43b62e7e70e6e18af2787bd01dfc3a57fea527cf8ad0333194211ac7d7de",
+      "sourceSha256": "ba9a43b62e7e70e6e18af2787bd01dfc3a57fea527cf8ad0333194211ac7d7de",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/field_10x26_impl.h": {
+      "sha256": "4c23a9466b333a49e2a974f3472cec8a5379fcd69fb8ff2ebc76d1aafd444784",
+      "sourceSha256": "4c23a9466b333a49e2a974f3472cec8a5379fcd69fb8ff2ebc76d1aafd444784",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/field_5x52.h": {
+      "sha256": "cbaa91c253ba84d99efcd334c7a39906c164d5edf3cde81200a44a606205cdce",
+      "sourceSha256": "cbaa91c253ba84d99efcd334c7a39906c164d5edf3cde81200a44a606205cdce",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/field_5x52_impl.h": {
+      "sha256": "2c42559c21f23ca02848b76b29c5a2aca36d2fd932b902adfc9ba755ff850f6c",
+      "sourceSha256": "2c42559c21f23ca02848b76b29c5a2aca36d2fd932b902adfc9ba755ff850f6c",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/field_5x52_int128_impl.h": {
+      "sha256": "9f3071c7da547b94e0e6eabe0dbedc42535ea7c470f1dc891d0a24aa5d19dcf7",
+      "sourceSha256": "9f3071c7da547b94e0e6eabe0dbedc42535ea7c470f1dc891d0a24aa5d19dcf7",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/field_impl.h": {
+      "sha256": "a0ffc1e76ae4087ecb0a38bff62924710c5094ba9a209aeadc73a291b2f7b2af",
+      "sourceSha256": "a0ffc1e76ae4087ecb0a38bff62924710c5094ba9a209aeadc73a291b2f7b2af",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/group.h": {
+      "sha256": "f5f85b79a0c1659bf0a85ff199844b60fc2ace13d46c15fcac518e1db0ee1fb0",
+      "sourceSha256": "f5f85b79a0c1659bf0a85ff199844b60fc2ace13d46c15fcac518e1db0ee1fb0",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/group_impl.h": {
+      "sha256": "f55f65b95486c79ab44b55a767fb0879b27983a119757f9207b3c367478ff29e",
+      "sourceSha256": "f55f65b95486c79ab44b55a767fb0879b27983a119757f9207b3c367478ff29e",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/hash.h": {
+      "sha256": "4a30c765a9bd49b57bba6a0879fdea66f915f606e6f9f4c92abf580668d50999",
+      "sourceSha256": "4a30c765a9bd49b57bba6a0879fdea66f915f606e6f9f4c92abf580668d50999",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/hash_impl.h": {
+      "sha256": "e7d20d64807cda921dbb816fdc80085287272a718cc5f97c15720449317196d2",
+      "sourceSha256": "e7d20d64807cda921dbb816fdc80085287272a718cc5f97c15720449317196d2",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/hsort.h": {
+      "sha256": "220cb669835d34c252598ecff860c93edda337a9f8c2fc07b2b6cead7d48b284",
+      "sourceSha256": "220cb669835d34c252598ecff860c93edda337a9f8c2fc07b2b6cead7d48b284",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/hsort_impl.h": {
+      "sha256": "2861489c01b927b27d99efe173799a812434748b4addd30d102187ce4f3b66a9",
+      "sourceSha256": "2861489c01b927b27d99efe173799a812434748b4addd30d102187ce4f3b66a9",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/int128.h": {
+      "sha256": "89ac5d91d64f857038d063dd70eec4b29b4f32aa218c790fe049137c347186cb",
+      "sourceSha256": "89ac5d91d64f857038d063dd70eec4b29b4f32aa218c790fe049137c347186cb",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/int128_impl.h": {
+      "sha256": "5683c02dfc495639da259d80624711c1c449bbaee6186729e399e713a28b4719",
+      "sourceSha256": "5683c02dfc495639da259d80624711c1c449bbaee6186729e399e713a28b4719",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/int128_native.h": {
+      "sha256": "b4c52c7ff091083f5eca9879b98641c7a38356a3c5321cbcc22ae1573e7711e1",
+      "sourceSha256": "b4c52c7ff091083f5eca9879b98641c7a38356a3c5321cbcc22ae1573e7711e1",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/int128_native_impl.h": {
+      "sha256": "ecaafefadbde3db034d4f44678096833d2d113fd21b4ff7044095b6153ec03a8",
+      "sourceSha256": "ecaafefadbde3db034d4f44678096833d2d113fd21b4ff7044095b6153ec03a8",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/int128_struct.h": {
+      "sha256": "0733b3a65719a1e9a8fb3564c71a38f2f31ca3522f40087d536dba90361b66e7",
+      "sourceSha256": "0733b3a65719a1e9a8fb3564c71a38f2f31ca3522f40087d536dba90361b66e7",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/int128_struct_impl.h": {
+      "sha256": "0b4e2200327f5357078ba43b0e0514c58c2b1eb217b87ebc14d95efb913b5be2",
+      "sourceSha256": "0b4e2200327f5357078ba43b0e0514c58c2b1eb217b87ebc14d95efb913b5be2",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/modinv32.h": {
+      "sha256": "774887ccd462b145434d1d6b9ae9455aa3618e791544a2b61267e18931d5010d",
+      "sourceSha256": "774887ccd462b145434d1d6b9ae9455aa3618e791544a2b61267e18931d5010d",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/modinv32_impl.h": {
+      "sha256": "befe02af7099a871677c7b05a81302dff5a4dc1d59f19b20bcb58cc28e096112",
+      "sourceSha256": "befe02af7099a871677c7b05a81302dff5a4dc1d59f19b20bcb58cc28e096112",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/modinv64.h": {
+      "sha256": "b71cf177d768beac28fcb4f0ef545aafaad16ad0f275c70ee4c60b5f7549ac41",
+      "sourceSha256": "b71cf177d768beac28fcb4f0ef545aafaad16ad0f275c70ee4c60b5f7549ac41",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/modinv64_impl.h": {
+      "sha256": "1254dc7ea941fc4d4ef0a85eed80db58d9e2647a8b8d19238d6afc048d63764d",
+      "sourceSha256": "1254dc7ea941fc4d4ef0a85eed80db58d9e2647a8b8d19238d6afc048d63764d",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/modules/ecdh/main_impl.h": {
+      "sha256": "36646341e69ae46be9d1fd67860eea3819f00c7f8707020d1bc89ed3f1f88e3a",
+      "sourceSha256": "36646341e69ae46be9d1fd67860eea3819f00c7f8707020d1bc89ed3f1f88e3a",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/modules/extrakeys/main_impl.h": {
+      "sha256": "6c002046bda20ffb8767cac1c6800dd3b8e9be9e648772a1498539159a4b4937",
+      "sourceSha256": "6c002046bda20ffb8767cac1c6800dd3b8e9be9e648772a1498539159a4b4937",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/modules/schnorrsig/main_impl.h": {
+      "sha256": "c427a1b90af376af23157268fafc844097970e44d718c68b1e2fe74c3a37b3b5",
+      "sourceSha256": "c427a1b90af376af23157268fafc844097970e44d718c68b1e2fe74c3a37b3b5",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/precomputed_ecmult.c": {
+      "sha256": "1fba19c482de09f566ed9e7bf6a526e4edb59a1cf38218e3ab413000a0e0deda",
+      "sourceSha256": "1fba19c482de09f566ed9e7bf6a526e4edb59a1cf38218e3ab413000a0e0deda",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/precomputed_ecmult.h": {
+      "sha256": "d792b8a49759deff5f1e4092558fa9ae11d24e02695e44bee63a8f0ba8e18503",
+      "sourceSha256": "d792b8a49759deff5f1e4092558fa9ae11d24e02695e44bee63a8f0ba8e18503",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/precomputed_ecmult_gen.c": {
+      "sha256": "c0a7af0884b7b07962be67e9da674e0d75a8d412d116153b8eae2a9e5527d401",
+      "sourceSha256": "c0a7af0884b7b07962be67e9da674e0d75a8d412d116153b8eae2a9e5527d401",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/precomputed_ecmult_gen.h": {
+      "sha256": "8f514bed441bccf7e34ff05ff49d3a44e9395519a8fdcf176e6aeab7b5dbd5fc",
+      "sourceSha256": "8f514bed441bccf7e34ff05ff49d3a44e9395519a8fdcf176e6aeab7b5dbd5fc",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scalar.h": {
+      "sha256": "4e9622fb9b90e971ee40f1f5b7598fc5067870512db1ace4241333d1329e856b",
+      "sourceSha256": "4e9622fb9b90e971ee40f1f5b7598fc5067870512db1ace4241333d1329e856b",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scalar_4x64.h": {
+      "sha256": "42aed583b28bda7982c54a6f63e50c0ae5f9c27d5f66d92ec6bf6c90e765735a",
+      "sourceSha256": "42aed583b28bda7982c54a6f63e50c0ae5f9c27d5f66d92ec6bf6c90e765735a",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scalar_4x64_impl.h": {
+      "sha256": "92bc1023ee0e53cbd955a779b2f70d8b29bdc51ca02b61f23dda7054455264de",
+      "sourceSha256": "92bc1023ee0e53cbd955a779b2f70d8b29bdc51ca02b61f23dda7054455264de",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scalar_8x32.h": {
+      "sha256": "0614cea113aea88a47ef3b2ba8167722e850d7b2a696a4f16b03ec9a320ef1d6",
+      "sourceSha256": "0614cea113aea88a47ef3b2ba8167722e850d7b2a696a4f16b03ec9a320ef1d6",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scalar_8x32_impl.h": {
+      "sha256": "19ad58cb2a3699c979ee2baf072586302ff2b3a7cfe59c7bd91c5c01120e8727",
+      "sourceSha256": "19ad58cb2a3699c979ee2baf072586302ff2b3a7cfe59c7bd91c5c01120e8727",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scalar_impl.h": {
+      "sha256": "6ba654bd4edc0349d1d7f1dfc25ba2d73dd9f2ecdca8078e384bf7b7837d663f",
+      "sourceSha256": "6ba654bd4edc0349d1d7f1dfc25ba2d73dd9f2ecdca8078e384bf7b7837d663f",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scalar_low.h": {
+      "sha256": "3cab20db10224ff85ee7c6d975d2968c1370ed8e96ea26b94650f6e2bac31ac4",
+      "sourceSha256": "3cab20db10224ff85ee7c6d975d2968c1370ed8e96ea26b94650f6e2bac31ac4",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scalar_low_impl.h": {
+      "sha256": "188ea86c20ada218798c558fed63f0ed6267e3cf5ee7e79be2db07cc8584c064",
+      "sourceSha256": "188ea86c20ada218798c558fed63f0ed6267e3cf5ee7e79be2db07cc8584c064",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scratch.h": {
+      "sha256": "4af5e1ff665c0418bcc5b1c2de954e7b377f9bdfdd4309e0296938918fac11ef",
+      "sourceSha256": "4af5e1ff665c0418bcc5b1c2de954e7b377f9bdfdd4309e0296938918fac11ef",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/scratch_impl.h": {
+      "sha256": "294a55d429fa4cc9dec46ade345bbb2bfdff4055eb1cbf1ba6168a23e5e74db6",
+      "sourceSha256": "294a55d429fa4cc9dec46ade345bbb2bfdff4055eb1cbf1ba6168a23e5e74db6",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/secp256k1.c": {
+      "sha256": "c9eff089d8cd7c5b3a843bf5ca1cc9d3fdac3a4a84b7d446e5a53e2bbd0d712a",
+      "sourceSha256": "c9eff089d8cd7c5b3a843bf5ca1cc9d3fdac3a4a84b7d446e5a53e2bbd0d712a",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/selftest.h": {
+      "sha256": "2eda8afb246812b36e9761977c93ed75a95e1ccfbdab1c31ffba4986b937335e",
+      "sourceSha256": "2eda8afb246812b36e9761977c93ed75a95e1ccfbdab1c31ffba4986b937335e",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/unit_test.h": {
+      "sha256": "650eac2b31c6eedd961023f339332136a4c1cf72e06bab05431645acdc1a1510",
+      "sourceSha256": "650eac2b31c6eedd961023f339332136a4c1cf72e06bab05431645acdc1a1510",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/util.h": {
+      "sha256": "1ae020ca4feba019413b549de263e7c07c656fa1f9edd6b63cc563943ae4097b",
+      "sourceSha256": "1ae020ca4feba019413b549de263e7c07c656fa1f9edd6b63cc563943ae4097b",
+      "transform": "copy"
+    },
+    "native/private_internet/secp256k1/src/util_local_visibility.h": {
+      "sha256": "d47d4a58f40157ab2a298151f366c5ebec8f7a1e7aaba88e36b530b1c01584ca",
+      "sourceSha256": "d47d4a58f40157ab2a298151f366c5ebec8f7a1e7aaba88e36b530b1c01584ca",
+      "transform": "copy"
     }
   },
   "platform": "macos",
   "schema": 1,
-  "sourceRevision": "009728cf98f6044babc4745d4ccdfeef99069fc5",
-  "version": "0.4.0"
+  "sourceRevision": "f41d19199939c41d435e8b484c5bb20f4f083362",
+  "version": "0.5.0"
 }

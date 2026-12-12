@@ -29,6 +29,7 @@ extension LocalMediaPresentation {
 
 @MainActor final class LocalMediaHost {
   typealias Key = LocalMediaOwnership.Key
+  typealias RecordingKind = LocalMediaOwnership.RecordingKind
   private let platform: LocalMediaPresentation
   private let clock: LocalMediaOwnership.Clock
   private var normalMode = false
@@ -53,6 +54,7 @@ extension LocalMediaPresentation {
   }
 
   var hasOwner: Bool { owner.hasOwner }
+  var foreground: Bool { platform.foreground }
   var isDrained: Bool { !owner.hasOwner && pending == nil && releasing == nil }
   var snapshot: LocalMediaOwnership.Claim? { owner.snapshot }
 
@@ -67,14 +69,15 @@ extension LocalMediaPresentation {
 
   /// A recorder cannot adopt the monitor's disclosure, a retired session or a
   /// different recording nonce. Foreground is needed for acquisition only.
-  func permitsRecording(_ key: Key, nonce: String, acquiring: Bool) -> Bool {
+  func permitsRecording(_ key: Key, nonce: String, kind: RecordingKind = .audio,
+                        acquiring: Bool) -> Bool {
     guard !closing, !detached, (!acquiring || pending == nil), releasing == nil,
           recordingBody != nil, owner.current(key),
           let value = owner.snapshot, value.key === key,
           value.role == .listener, value.active, value.presented,
-          value.recording == nonce else { return false }
+          value.recording == nonce, value.recordingKind == kind else { return false }
     if acquiring && !platform.foreground { return false }
-    return owner.current(key) && owner.ownsRecording(key, nonce: nonce)
+    return owner.current(key) && owner.ownsRecording(key, nonce: nonce, kind: kind)
   }
 
   private func render(_ key: Key, recording: Bool = true) -> LocalMediaView? {
@@ -147,8 +150,9 @@ extension LocalMediaPresentation {
     return await confirmed(key)
   }
 
-  func showRecording(_ key: Key, nonce: String, body: String) async -> Bool {
-    guard Self.validLabel(body), await confirmed(key), owner.reserveRecording(key, nonce: nonce) else {
+  func showRecording(_ key: Key, nonce: String, kind: RecordingKind = .audio, body: String) async -> Bool {
+    guard Self.validLabel(body), await confirmed(key),
+          owner.reserveRecording(key, nonce: nonce, kind: kind) else {
       return false
     }
     // A partial OS publication stays owned even when its callback reports failure.
@@ -156,7 +160,7 @@ extension LocalMediaPresentation {
     guard let view = render(key) else { return false }
     let shown = await operation { [self] in await platform.update(view) }
     guard shown, !detached, releasing == nil, owner.current(key),
-          owner.ownsRecording(key, nonce: nonce) else {
+          owner.ownsRecording(key, nonce: nonce, kind: kind) else {
       retire(key); return false
     }
     return true
@@ -164,11 +168,11 @@ extension LocalMediaPresentation {
 
   // Called only after the real OUTPUT has closed. This cleanup remains legal
   // after native Stop, account revocation, backgrounding or eligibility loss.
-  func hideRecording(_ key: Key, nonce: String) async -> Bool {
-    guard !detached, owner.ownsRecording(key, nonce: nonce),
+  func hideRecording(_ key: Key, nonce: String, kind: RecordingKind = .audio) async -> Bool {
+    guard !detached, owner.ownsRecording(key, nonce: nonce, kind: kind),
           let view = render(key, recording: false) else { return false }
     let hidden = await operation { [self] in await platform.withdrawRecording(view) }
-    guard hidden, !detached, owner.confirmRecordingReleased(key, nonce: nonce) else { return false }
+    guard hidden, !detached, owner.confirmRecordingReleased(key, nonce: nonce, kind: kind) else { return false }
     recordingBody = nil
     return true
   }

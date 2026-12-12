@@ -2,6 +2,7 @@
 // Shared by iOS/macOS. All mutable state stays on the platform's main actor.
 @MainActor final class LocalMediaOwnership {
   enum Role { case monitor, listener }
+  enum RecordingKind: String, Sendable { case audio, audioVideo }
 
   final class Key {
     let token: String
@@ -21,6 +22,7 @@
     var active = false
     var retired = false
     var recording: String?
+    var recordingKind: RecordingKind?
   }
 
   // Android LocalMediaOwnership.START_BUDGET_MS and the Windows owner use the
@@ -99,28 +101,29 @@
     claim?.active = true; claim?.acquiring = false; return true
   }
 
-  func reserveRecording(_ key: Key, nonce: String) -> Bool {
+  func reserveRecording(_ key: Key, nonce: String, kind: RecordingKind = .audio) -> Bool {
     guard current(key), let owner = claim, owner.active, owner.presented,
-          Self.validToken(nonce), owner.recording == nil || owner.recording == nonce else { return false }
+          Self.validToken(nonce),
+          owner.recording == nil || ownsRecording(key, nonce: nonce, kind: kind) else { return false }
     if owner.role == .listener {
       guard visible(), current(key) else { return false }
     }
     // A visibility callback may retire the purpose or admit another recording.
     // Re-read ownership instead of writing the snapshot taken before that call.
     guard matches(key), let latest = claim, !latest.retired, latest.active,
-          latest.presented, latest.recording == nil || latest.recording == nonce else { return false }
-    claim?.recording = nonce; return true
+          latest.presented, latest.recording == nil || ownsRecording(key, nonce: nonce, kind: kind) else { return false }
+    claim?.recording = nonce; claim?.recordingKind = kind; return true
   }
 
-  func ownsRecording(_ key: Key, nonce: String) -> Bool {
-    matches(key) && claim?.recording == nonce
+  func ownsRecording(_ key: Key, nonce: String, kind: RecordingKind = .audio) -> Bool {
+    matches(key) && claim?.recording == nonce && claim?.recordingKind == kind
   }
 
   // The caller has positively confirmed OUTPUT closure and its native
   // indication change. This remains possible after eligibility/route loss.
-  func confirmRecordingReleased(_ key: Key, nonce: String) -> Bool {
-    guard ownsRecording(key, nonce: nonce) else { return false }
-    claim?.recording = nil; return true
+  func confirmRecordingReleased(_ key: Key, nonce: String, kind: RecordingKind = .audio) -> Bool {
+    guard ownsRecording(key, nonce: nonce, kind: kind) else { return false }
+    claim?.recording = nil; claim?.recordingKind = nil; return true
   }
 
   @discardableResult func requestStop(_ key: Key) -> Bool {

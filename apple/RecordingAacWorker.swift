@@ -29,9 +29,8 @@ final class RecordingAacWorker: @unchecked Sendable {
   private var lifetime: RecordingAacWorker?
   private var writer: AVAssetWriter?
   private var input: AVAssetWriterInput?
-  private var format: AVAudioFormat?
-  private var description: CMAudioFormatDescription?
-  private var segments: RecordingAacSegments?
+  private var samples: RecordingPcmSamples?
+  private var segments: RecordingAssetSegments?
   private var pending: RecordingPcmBlock?
   private var rate = 0, channels = 0
   private var frames: Int64 = 0
@@ -94,16 +93,12 @@ final class RecordingAacWorker: @unchecked Sendable {
       failure = .inputFormat; pcm.rejectInvalidInput(); complete(valid: false); return
     }
     rate = first.rate; channels = first.channels
-    guard let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: Double(rate),
-                                     channels: AVAudioChannelCount(channels), interleaved: true),
-          CMAudioFormatDescriptionCreate(allocator: kCFAllocatorDefault, asbd: format.streamDescription,
-            layoutSize: 0, layout: nil, magicCookieSize: 0, magicCookie: nil, extensions: nil,
-            formatDescriptionOut: &description) == noErr, let description else {
+    guard let samples = RecordingPcmSamples(first) else {
       failure = .inputFormat; complete(valid: false); return
     }
-    self.format = format
+    self.samples = samples
     let writer = AVAssetWriter(contentType: UTType(AVFileType.mp4.rawValue)!)
-    let sink = RecordingAacSegments(file: file, writer: writer, trace: segmentTrace,
+    let sink = RecordingAssetSegments(file: file, writer: writer, trace: segmentTrace,
       stop: { [weak self] in self?.stop() })
     self.writer = writer; segments = sink
     // WebKit MediaRecorderPrivateWriterAVFObjC::allTracksAdded uses CMAF for
@@ -114,9 +109,9 @@ final class RecordingAacWorker: @unchecked Sendable {
     // positive interval. The indefinite/manual mode is passthrough-only.
     writer.preferredOutputSegmentInterval = CMTime(seconds: 6, preferredTimescale: 1)
     writer.delegate = sink // Immutable until writer destruction.
-    let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC,
-      AVSampleRateKey: 16_000, AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 20_000]
-    let input = AVAssetWriterInput(mediaType: .audio, outputSettings: settings, sourceFormatHint: description)
+    let settings = RecordingPcmSamples.aacSettings
+    let input = AVAssetWriterInput(mediaType: .audio, outputSettings: settings,
+      sourceFormatHint: samples.description)
     input.expectsMediaDataInRealTime = true
     self.input = input
     guard writer.canApply(outputSettings: settings, forMediaType: .audio), writer.canAdd(input) else {
@@ -142,28 +137,9 @@ final class RecordingAacWorker: @unchecked Sendable {
   }
 
   private func append(_ block: RecordingPcmBlock, to input: AVAssetWriterInput) -> Bool {
-    guard block.rate == rate, block.channels == channels, block.frames > 0,
-          block.frames <= Int(UInt32.max), frames <= Int64.max - Int64(block.frames),
-          let format, let description,
-          let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(block.frames)) else { return false }
-    buffer.frameLength = AVAudioFrameCount(block.frames)
-    let audio = buffer.mutableAudioBufferList.pointee.mBuffers
-    guard Int(audio.mDataByteSize) == block.data.count, let destination = audio.mData else { return false }
-    block.data.withUnsafeBytes { bytes in
-      if let source = bytes.baseAddress { memcpy(destination, source, bytes.count) }
-    }
-    var timing = CMSampleTimingInfo(duration: CMTime(value: 1, timescale: CMTimeScale(rate)),
-      presentationTimeStamp: CMTime(value: frames, timescale: CMTimeScale(rate)), decodeTimeStamp: .invalid)
-    var sample: CMSampleBuffer?
-    guard CMSampleBufferCreate(allocator: kCFAllocatorDefault, dataBuffer: nil, dataReady: false,
-      makeDataReadyCallback: nil, refcon: nil, formatDescription: description, sampleCount: block.frames,
-      sampleTimingEntryCount: 1, sampleTimingArray: &timing, sampleSizeEntryCount: 0,
-      sampleSizeArray: nil, sampleBufferOut: &sample) == noErr, let sample,
-      CMSampleBufferSetDataBufferFromAudioBufferList(sample, blockBufferAllocator: kCFAllocatorDefault,
-        blockBufferMemoryAllocator: kCFAllocatorDefault,
-        flags: kCMSampleBufferFlag_AudioBufferList_Assure16ByteAlignment,
-        bufferList: buffer.audioBufferList) == noErr,
-      CMSampleBufferSetDataReady(sample) == noErr, input.append(sample) else { return false }
+    guard block.frames > 0, frames <= Int64.max - Int64(block.frames), let samples,
+          let sample = samples.make(block, at: CMTime(value: frames, timescale: CMTimeScale(rate))),
+          input.append(sample) else { return false }
     frames += Int64(block.frames)
     return true
   }
@@ -211,7 +187,7 @@ final class RecordingAacWorker: @unchecked Sendable {
       initializationSegments: stream.initializations, mediaSegments: stream.media)
     // Never set AVAssetWriter.delegate after startWriting; status completed
     // rejects that setter with an Objective-C exception in the real SDK.
-    input = nil; writer = nil; segments = nil; format = nil; description = nil
+    input = nil; writer = nil; segments = nil; samples = nil
     lock.lock(); result = proof; lock.unlock()
     let callback = completed; completed = nil
     callback?(proof)
@@ -220,7 +196,55 @@ final class RecordingAacWorker: @unchecked Sendable {
   }
 }
 
-private final class RecordingAacSegments: NSObject, AVAssetWriterDelegate, @unchecked Sendable {
+/// The actual copied interleaved PCM format accepted by either writer.
+struct RecordingPcmSamples {
+  static var aacSettings: [String: Any] {
+    [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 16_000,
+     AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 20_000]
+  }
+  private let rate: Int, channels: Int
+  private let format: AVAudioFormat
+  let description: CMAudioFormatDescription
+
+  init?(_ first: RecordingPcmBlock) {
+    var description: CMAudioFormatDescription?
+    guard first.rate > 0, first.rate <= Int(Int32.max), first.channels == 1 || first.channels == 2,
+          let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: Double(first.rate),
+            channels: AVAudioChannelCount(first.channels), interleaved: true),
+          CMAudioFormatDescriptionCreate(allocator: kCFAllocatorDefault, asbd: format.streamDescription,
+            layoutSize: 0, layout: nil, magicCookieSize: 0, magicCookie: nil, extensions: nil,
+            formatDescriptionOut: &description) == noErr, let description else { return nil }
+    rate = first.rate; channels = first.channels
+    self.format = format; self.description = description
+  }
+
+  func make(_ block: RecordingPcmBlock, at presentationTime: CMTime) -> CMSampleBuffer? {
+    guard block.rate == rate, block.channels == channels, block.frames > 0,
+          block.frames <= Int(UInt32.max),
+          let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(block.frames)) else { return nil }
+    buffer.frameLength = AVAudioFrameCount(block.frames)
+    let audio = buffer.mutableAudioBufferList.pointee.mBuffers
+    guard Int(audio.mDataByteSize) == block.data.count, let destination = audio.mData else { return nil }
+    block.data.withUnsafeBytes { bytes in
+      if let source = bytes.baseAddress { memcpy(destination, source, bytes.count) }
+    }
+    var timing = CMSampleTimingInfo(duration: CMTime(value: 1, timescale: CMTimeScale(rate)),
+      presentationTimeStamp: presentationTime, decodeTimeStamp: .invalid)
+    var sample: CMSampleBuffer?
+    guard CMSampleBufferCreate(allocator: kCFAllocatorDefault, dataBuffer: nil, dataReady: false,
+      makeDataReadyCallback: nil, refcon: nil, formatDescription: description, sampleCount: block.frames,
+      sampleTimingEntryCount: 1, sampleTimingArray: &timing, sampleSizeEntryCount: 0,
+      sampleSizeArray: nil, sampleBufferOut: &sample) == noErr, let sample,
+      CMSampleBufferSetDataBufferFromAudioBufferList(sample, blockBufferAllocator: kCFAllocatorDefault,
+        blockBufferMemoryAllocator: kCFAllocatorDefault,
+        flags: kCMSampleBufferFlag_AudioBufferList_Assure16ByteAlignment,
+        bufferList: buffer.audioBufferList) == noErr,
+      CMSampleBufferSetDataReady(sample) == noErr else { return nil }
+    return sample
+  }
+}
+
+final class RecordingAssetSegments: NSObject, AVAssetWriterDelegate, @unchecked Sendable {
   private let lock = NSLock()
   private let output: RecordingSegmentOutput
   private weak var source: AVAssetWriter?

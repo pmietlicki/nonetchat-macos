@@ -24,12 +24,13 @@ import flutter_webrtc
   var isRegistered: Bool { plugin.current != nil }
   func retire() { plugin.retire() }
 
-  func directory(current: @escaping () -> Bool) -> ReceivedAudioSources {
-    AppleReceivedAudioSources.directory(current: { [weak self] in
+  func directory(current: @escaping () -> Bool,
+                 includeVideo: Bool = false) -> ReceivedRecordingSources {
+    AppleReceivedRecordingSources.directory(current: { [weak self] in
       guard let self, self.plugin.current != nil else { return false }
       let allowed = current()
       return allowed && self.plugin.current != nil
-    }, peer: { [weak self] id in
+    }, includeVideo: includeVideo, peer: { [weak self] id in
       self?.plugin.current?.peerConnections?[id] as? RTCPeerConnection
     })
   }

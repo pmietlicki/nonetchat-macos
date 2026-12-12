@@ -248,6 +248,18 @@ final class RecordingOutputFile: @unchecked Sendable {
     lock.lock(); defer { lock.unlock() }; return limitReached
   }
 
+  var readingCurrent: Bool {
+    lock.lock(); defer { lock.unlock() }
+    return access == .input && created && !readingRetired && !sealed && !failed
+  }
+
+  func matchesBinding(_ binding: String) -> Bool {
+    lock.lock(); defer { lock.unlock() }
+    guard access == .input, created, !readingRetired, !sealed, !failed,
+          Self.valid(binding, count: 64, alphabet: "0123456789abcdef"), let marker else { return false }
+    return marker.suffix(66) == Data((binding + "\"}").utf8)
+  }
+
   func retireReads() {
     lock.lock(); defer { lock.unlock() }; readingRetired = true
   }

@@ -15,12 +15,16 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
   private let channel: FlutterMethodChannel
   private let io = DispatchQueue(label: "com.nonetchat.notification-actions")
   private let center = UNUserNotificationCenter.current()
+  private let pendingAdds = DispatchGroup()
   private var upstream: UNUserNotificationCenterDelegate?
   private let preferences = UserDefaults.standard
   private let ownerKey = "nonet.notification.owner"
   private let maximum = 1000 // Existing private outbox bound.
   private let lifetime = 86_400_000.0 // Existing private outbox lifetime, ms.
   private var epoch = 0
+  private var previewFeedbackEpoch = 0
+  private var previewMutationEpoch = 0
+  private var cleaningPrivatePreviews = false
   private var generation = UUID().uuidString
   // Only accessed on io. OS reads can complete out of order: retain categories
   // already admitted by this engine instead of replacing them with a stale read.
@@ -41,6 +45,12 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
       guard let self = self else { result(nil); return }
       self.io.async {
         do {
+          if call.method == "resetLocalData" {
+            guard Self.localResetPending() else { throw Failure.invalid }
+            self.eraseAfterPendingAdds(result)
+            return
+          }
+          guard !Self.localResetPending() else { throw Failure.invalid }
           let args = call.arguments as? [String: Any] ?? [:]
           let value: Any?
           switch call.method {
@@ -80,16 +90,25 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
               }
             }
             return
+          case "retireEnrichedPreviews":
+            try self.retireEnrichedPreviews(args) { confirmed in
+              DispatchQueue.main.async { result(confirmed) }
+            }
+            return
           case "pending": value = try self.pending(args)
           case "purge": try self.purge(args); value = nil
           case "complete", "deferred":
             guard let token = args["token"] as? String, var row = try self.read(token),
                   row["state"] as? Int == 1 else { DispatchQueue.main.async { result(nil) }; return }
-            if call.method == "complete" {
+            let complete = call.method == "complete"
+            if complete {
+              // Keep only the original scope for a later purge of this card.
               row["state"] = 2; row.removeValue(forKey: "input"); row.removeValue(forKey: "kind")
               try self.write(token, row)
+              guard let stored = try self.read(token), stored["state"] as? Int == 2,
+                    stored["input"] == nil, stored["kind"] == nil else { throw Failure.invalid }
             }
-            self.feedback(token, args["feedback"] as? String ?? "")
+            self.feedback(token, args["feedback"] as? String ?? "", state: complete ? 2 : 1)
             value = nil
           default: DispatchQueue.main.async { result(FlutterMethodNotImplemented) }; return
           }
@@ -102,6 +121,63 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
   }
 
   private enum Failure: Error { case invalid, full }
+
+  private static func localResetPending() -> Bool {
+    guard var support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+      return true
+    }
+    #if os(macOS)
+    // path_provider_foundation appends the bundle ID on macOS.
+    guard let bundle = Bundle.main.bundleIdentifier else { return true }
+    support.appendPathComponent(bundle, isDirectory: true)
+    #endif
+    let marker = support.appendingPathComponent(".NoNetChatResetPending")
+    var metadata = stat()
+    if lstat(marker.path, &metadata) == 0 { return true }
+    return errno != ENOENT
+  }
+
+  private func addRequest(_ request: UNNotificationRequest, completion: ((Error?) -> Void)? = nil) {
+    pendingAdds.enter()
+    center.add(request) { error in
+      defer { self.pendingAdds.leave() }
+      completion?(error)
+    }
+  }
+
+  private func eraseAfterPendingAdds(_ result: @escaping FlutterResult) {
+    epoch += 1
+    pendingAdds.notify(queue: io) {
+      func finish(_ success: Bool) {
+        DispatchQueue.main.async {
+          result(success ? nil : FlutterError(code: "UNAVAILABLE", message: "Local reset unavailable", details: nil))
+        }
+      }
+      do {
+        let manager = FileManager.default
+        let support = try manager.url(for: .applicationSupportDirectory, in: .userDomainMask,
+          appropriateFor: nil, create: true)
+        for name in ["NoNetArrivalAlarms", "NoNetNotificationActions"] {
+          let directory = support.appendingPathComponent(name)
+          let exists = try manager.contentsOfDirectory(atPath: support.path).contains(name)
+          if exists { try manager.removeItem(at: directory) }
+          guard try !manager.contentsOfDirectory(atPath: support.path).contains(name) else {
+            throw Failure.invalid
+          }
+        }
+        self.preferences.removeObject(forKey: self.ownerKey)
+        self.preferences.removeObject(forKey: "nonet.notification.generation")
+        self.generation = UUID().uuidString
+        self.center.removeAllPendingNotificationRequests()
+        self.center.removeAllDeliveredNotifications()
+        self.center.getPendingNotificationRequests { pending in
+          self.center.getDeliveredNotifications { delivered in
+            finish(pending.isEmpty && delivered.isEmpty)
+          }
+        }
+      } catch { finish(false) }
+    }
+  }
   private func rememberCategories(_ existing: Set<UNNotificationCategory>,
     adding: Set<UNNotificationCategory>) {
     for value in existing where knownCategories[value.identifier] == nil {
@@ -118,7 +194,9 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
       }
     }
   }
-  private var owner: String { preferences.string(forKey: ownerKey) ?? "" }
+  private var owner: String {
+    Self.localResetPending() ? "" : preferences.string(forKey: ownerKey) ?? ""
+  }
   private func continuousMs() -> Double {
     var info = mach_timebase_info_data_t()
     mach_timebase_info(&info)
@@ -206,6 +284,10 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
     // Native requests keep their full collision-resistant tag. They are routed
     // by this delegate; the macOS plugin only accepts numeric request IDs.
     content.userInfo = ["nonetOwner": owner, "nonetGeneration": generation, "payload": args["payload"] as? String ?? ""]
+    if let generic = args["previewPrivacy"] as? String {
+      content.userInfo["nonetGenericPreview"] = generic == "generic"
+      content.userInfo["nonetPreviewSos"] = args["previewIsSos"] as? Bool == true
+    }
     var added = Set<UNNotificationCategory>()
     if let context = args["context"] as? [String: Any], let labels = args["labels"] as? [String: String] {
       guard context["owner"] as? String == owner, let scope = context["scope"] as? String,
@@ -229,16 +311,134 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
     let postEpoch = epoch
     center.getNotificationCategories { existing in
       self.io.async {
-        guard postEpoch == self.epoch, args["owner"] as? String == self.owner else { completion(.failure(Failure.invalid)); return }
+        guard postEpoch == self.epoch, args["owner"] as? String == self.owner,
+              !Self.localResetPending() else { completion(.failure(Failure.invalid)); return }
         self.rememberCategories(existing, adding: added)
         let delay = (args["scheduleSeconds"] as? NSNumber)?.doubleValue ?? 0
         let trigger = delay > 0 ? UNTimeIntervalNotificationTrigger(timeInterval: max(1, delay), repeats: false) : nil
-        self.center.add(UNNotificationRequest(identifier: tag, content: content, trigger: trigger)) { error in
+        self.addRequest(UNNotificationRequest(identifier: tag, content: content, trigger: trigger)) { error in
           if let error = error { completion(.failure(error)) } else { completion(.success(true)) }
         }
       }
     }
   }
+  private enum Preview { case privateMessage, sos }
+
+  private func preview(_ request: UNNotificationRequest, account: String,
+                       publicSos: Set<String>) -> Preview? {
+    let content = request.content, info = content.userInfo
+    guard info["nonetGenericPreview"] as? Bool != true, request.trigger == nil else { return nil }
+    let tag = content.threadIdentifier
+    let action = (info["payload"] as? String).flatMap { payload -> [String: Any]? in
+      guard payload.utf8.count <= 4096 else { return nil }
+      return (try? JSONSerialization.jsonObject(with: Data(payload.utf8))) as? [String: Any]
+    }
+    if let nativeOwner = info["nonetOwner"] as? String {
+      guard nativeOwner == account, let original = info["nonetGeneration"] as? String,
+            request.identifier == tag + ":" + original else { return nil }
+      if tag.hasPrefix("nonet:area:") {
+        let post = String(tag.dropFirst("nonet:area:".count))
+        let sos = info["nonetPreviewSos"] as? Bool ?? publicSos.contains(post)
+        return sos ? .sos : nil
+      }
+      if tag.hasPrefix("nonet:chat:") || tag.hasPrefix("nonet:group:") ||
+         tag.hasPrefix("nonet:sos:contact:") || tag.hasPrefix("nonet:sos:group:") {
+        let sos = info["nonetPreviewSos"] as? Bool == true || tag.hasPrefix("nonet:sos:") ||
+          content.categoryIdentifier.hasSuffix(".sos")
+        return sos ? .sos : .privateMessage
+      }
+      return ["nonet:file", "nonet:nearby", "nonet:bitchat:private"].contains(tag) ? .privateMessage : nil
+    }
+    // Numeric requests come from the pinned Flutter notifications adapter.
+    // ID 4 can also be an arrival reminder. Its purpose must come from its
+    // original payload. File previews use the otherwise reserved ID 2.
+    guard let id = Int(request.identifier), info["presentAlert"] is Bool,
+          (info["NotificationId"] as? Int ?? info["id"] as? Int) == id,
+          action?["nonetGenericPreview"] as? Bool != true else { return nil }
+    if id == 2 && action == nil { return .privateMessage }
+    guard action?["owner"] as? String == account else { return nil }
+    switch action?["action"] as? String {
+    case "OPEN_AREA_ACTIVITY":
+      let sos = action?["nonetPreviewSos"] as? Bool ??
+        (action?["postId"] as? String).map(publicSos.contains) == true
+      return id == 3 && sos ? .sos : nil
+    case "OPEN_CHAT_ACTIVITY" where id == 1,
+         "OPEN_GROUP_ACTIVITY" where (1000...(1000 + 0x3fffffff)).contains(id):
+      return action?["nonetPreviewSos"] as? Bool == true ? .sos : .privateMessage
+    case "OPEN_DEVICE_ACTIVITY" where id == 0,
+         "OPEN_BITCHAT_ACTIVITY" where id == 4: return .privateMessage
+    default: return nil
+    }
+  }
+
+  private func retireEnrichedPreviews(_ args: [String: Any],
+                                      completion: @escaping (Bool) -> Void) throws {
+    guard !cleaningPrivatePreviews, let account = args["owner"] as? String,
+          !account.isEmpty, account == owner,
+          let title = args["sosTitle"] as? String, (1...500).contains(title.count),
+          let body = args["sosBody"] as? String, (1...500).contains(body.count),
+          let ids = args["publicSos"] as? [String], ids.count <= 128,
+          ids.allSatisfy({ !$0.isEmpty && $0.utf8.count <= 128 }) else { throw Failure.invalid }
+    let publicSos = Set(ids), mutation = previewMutationEpoch, original = epoch
+    previewFeedbackEpoch += 1
+    cleaningPrivatePreviews = true
+    let current = {
+      self.owner == account && self.epoch == original &&
+        self.previewMutationEpoch == mutation && !Self.localResetPending()
+    }
+    let finish = { (success: Bool) in
+      self.cleaningPrivatePreviews = false
+      completion(success)
+    }
+    pendingAdds.notify(queue: io) {
+      guard current() else { finish(false); return }
+      self.center.getDeliveredNotifications { delivered in
+        self.io.async {
+          guard current() else { finish(false); return }
+          var remove: [String] = [], sosIds = Set<String>()
+          for item in delivered {
+            let request = item.request
+            switch self.preview(request, account: account, publicSos: publicSos) {
+            case .privateMessage: remove.append(request.identifier)
+            case .sos:
+              let replacement = UNMutableNotificationContent()
+              replacement.title = title
+              replacement.body = body
+              replacement.threadIdentifier = request.content.threadIdentifier
+              replacement.userInfo = [
+                "nonetOwner": account,
+                "nonetGeneration": request.content.userInfo["nonetGeneration"] as? String ?? self.generation,
+                "nonetGenericPreview": true,
+                "nonetPreviewSos": true,
+                "payload": request.content.userInfo["payload"] as? String ?? ""
+              ]
+              sosIds.insert(request.identifier)
+              self.addRequest(UNNotificationRequest(identifier: request.identifier,
+                content: replacement, trigger: nil))
+            case nil: break
+            }
+          }
+          self.center.removeDeliveredNotifications(withIdentifiers: remove)
+          let expected = sosIds
+          self.pendingAdds.notify(queue: self.io) {
+            guard current() else { finish(false); return }
+            self.center.getDeliveredNotifications { remaining in
+              self.io.async {
+                let generic = Set(remaining.compactMap { item in
+                  item.request.content.userInfo["nonetGenericPreview"] as? Bool == true
+                    ? item.request.identifier : nil
+                })
+                finish(current() && expected.isSubset(of: generic) && remaining.allSatisfy {
+                  self.preview($0.request, account: account, publicSos: publicSos) == nil
+                })
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
   private func pending(_ args: [String: Any]) throws -> [[String: Any]] {
     let now = (args["now"] as? NSNumber)?.doubleValue
     return try files().compactMap { file in
@@ -259,6 +459,7 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
     }
   }
   private func purge(_ args: [String: Any]) throws {
+    previewMutationEpoch += 1
     if let scope = args["scope"] as? String, ["endedContact", "endedGroup"].contains(scope) {
       guard let target = args["target"] as? String, !target.isEmpty, target.utf8.count <= 256,
             let reference = args["reference"] as? String, !reference.isEmpty, reference.utf8.count <= 256 else { throw Failure.invalid }
@@ -275,12 +476,15 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
       // A shared chat tag may now display a newer message. Match its opaque
       // token instead, without invalidating unrelated private replies' epoch.
       let retired = tokens
+      let peer = SHA256.hash(data: Data(target.utf8)).map { String(format: "%02x", $0) }.joined()
+      let sosThread = "nonet:sos:\(kind):\(peer):\(reference)"
       center.getDeliveredNotifications { values in
         self.io.async {
           guard self.owner == account else { return }
           let ids = values.filter {
             $0.request.content.userInfo["nonetOwner"] as? String == account &&
-              ($0.request.content.userInfo["nonetToken"] as? String).map(retired.contains) == true
+              (($0.request.content.userInfo["nonetToken"] as? String).map(retired.contains) == true ||
+               $0.request.content.threadIdentifier == sosThread)
           }.map { $0.request.identifier }
           self.center.removeDeliveredNotifications(withIdentifiers: ids)
         }
@@ -290,7 +494,8 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
           guard self.owner == account else { return }
           let ids = values.filter {
             $0.content.userInfo["nonetOwner"] as? String == account &&
-              ($0.content.userInfo["nonetToken"] as? String).map(retired.contains) == true
+              (($0.content.userInfo["nonetToken"] as? String).map(retired.contains) == true ||
+               $0.content.threadIdentifier == sosThread)
           }.map { $0.identifier }
           self.center.removePendingNotificationRequests(withIdentifiers: ids)
         }
@@ -355,17 +560,21 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
     center.removeDeliveredNotifications(withIdentifiers: Array(tags))
     center.removePendingNotificationRequests(withIdentifiers: Array(tags))
   }
-  private func feedback(_ token: String, _ text: String) {
+  private func feedback(_ token: String, _ text: String, state: Int) {
     guard !text.isEmpty, text.count <= 500 else { return }
-    let generation = epoch
+    let generation = epoch, previewEpoch = previewFeedbackEpoch
     center.getDeliveredNotifications { notifications in
       self.io.async {
-        guard generation == self.epoch, let row = try? self.read(token),
+        guard generation == self.epoch, let row = try? self.read(token), row["state"] as? Int == state,
           let ctx = row["context"] as? [String: Any], ctx["owner"] as? String == self.owner,
+          ctx["scope"] as? String == "journey" ||
+            (previewEpoch == self.previewFeedbackEpoch && !self.cleaningPrivatePreviews &&
+             !self.preferences.bool(forKey: "flutter.application_lock_enabled")),
           let item = notifications.first(where: { $0.request.content.userInfo["nonetToken"] as? String == token }),
           let content = item.request.content.mutableCopy() as? UNMutableNotificationContent else { return }
         content.body = text; content.sound = nil; content.categoryIdentifier = ""
-        self.center.add(UNNotificationRequest(identifier: item.request.identifier, content: content, trigger: nil))
+        guard !Self.localResetPending() else { return }
+        self.addRequest(UNNotificationRequest(identifier: item.request.identifier, content: content, trigger: nil))
       }
     }
   }
@@ -375,6 +584,7 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
   func receive(_ response: UNNotificationResponse, completion: @escaping () -> Void) {
     io.async {
       defer { DispatchQueue.main.async(execute: completion) }
+      guard !Self.localResetPending() else { return }
       let info = response.notification.request.content.userInfo
       if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
         guard info["nonetOwner"] as? String == self.owner,
@@ -395,6 +605,9 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
       guard let token = info["nonetToken"] as? String,
         var row = try? self.read(token), row["state"] as? Int == 0,
         let ctx = row["context"] as? [String: Any], ctx["owner"] as? String == self.owner else { return }
+      guard ctx["scope"] as? String == "journey" ||
+        (!self.cleaningPrivatePreviews &&
+         !self.preferences.bool(forKey: "flutter.application_lock_enabled")) else { return }
       var kind = response.actionIdentifier
       var input = (response as? UNTextInputNotificationResponse)?.userText.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
       if kind.hasPrefix("extend:"), let seconds = Int(kind.dropFirst(7)),

@@ -10,16 +10,30 @@ import FlutterMacOS
 /// The local channel belongs to the same engine as its native disclosure and
 /// observed WebRTC publication. It never uses the SDK's shared singleton.
 @MainActor final class AppleRecordingBridge {
+  // Enabled for the controlled Apple short and for a release after its
+  // approval. Ordinary builds keep the existing audio capability.
+  static var videoEnabled: Bool {
+    #if NONETCHAT_APPLE_VIDEO_RECORDING
+    return true
+    #else
+    return false
+    #endif
+  }
+
   private struct Binding: Equatable, Sendable {
     let id: Int, token: String, file: String
     let session: String, account: String, recording: String
+    let kind: LocalMediaHost.RecordingKind
     var fields: [String: Any] {
-      ["version": 3, "recorderId": id, "nonetToken": token, "fileId": file,
+      var fields: [String: Any] = ["version": kind == .audio ? 3 : 4,
+       "recorderId": id, "nonetToken": token, "fileId": file,
        "localMediaToken": session, "localMediaAccount": account,
        "localRecordingToken": recording]
+      if kind == .audioVideo { fields["recordingKind"] = kind.rawValue }
+      return fields
     }
     init?(_ args: [String: Any]) {
-      guard let version = Self.integer(args["version"]), version == 3,
+      guard let version = Self.integer(args["version"]),
             let id = Self.integer(args["recorderId"]), id >= 0, id < Int(Int32.max),
             let token = args["nonetToken"] as? String, LocalMediaOwnership.validToken(token),
             let file = args["fileId"] as? String, LocalMediaOwnership.validToken(file),
@@ -27,6 +41,11 @@ import FlutterMacOS
             let recording = args["localRecordingToken"] as? String, LocalMediaOwnership.validToken(recording),
             let account = args["localMediaAccount"] as? String, !account.isEmpty,
             account.utf16.count <= 256, !account.utf16.contains(0) else { return nil }
+      switch version {
+      case 3 where args["recordingKind"] == nil: kind = .audio
+      case 4 where args["recordingKind"] as? String == "audioVideo": kind = .audioVideo
+      default: return nil
+      }
       self.id = id; self.token = token; self.file = file
       self.session = session; self.account = account; self.recording = recording
     }
@@ -39,26 +58,53 @@ import FlutterMacOS
   @MainActor private final class Slot {
     let binding: Binding
     var owner: RecordingCaptureOwner?
-    var directory: ReceivedAudioSources?
+    var directory: ReceivedRecordingSources?
     var start: FlutterResult?, stop: FlutterResult?
     init(_ binding: Binding) { self.binding = binding }
     var released: Bool { owner?.released ?? true }
   }
   private struct InspectionBinding: Equatable, Sendable {
     let token: String, file: String
-    var fields: [String: Any] { ["version": 1, "requestToken": token, "fileId": file] }
+    let kind: LocalMediaHost.RecordingKind
+    var fields: [String: Any] {
+      var fields: [String: Any] = ["version": kind == .audio ? 1 : 2,
+        "requestToken": token, "fileId": file]
+      if kind == .audioVideo { fields["recordingKind"] = kind.rawValue }
+      return fields
+    }
     init?(_ args: [String: Any]) {
       guard let version = args["version"] as? NSNumber,
-            CFGetTypeID(version) != CFBooleanGetTypeID(), version == 1,
+            CFGetTypeID(version) != CFBooleanGetTypeID(),
             let token = args["requestToken"] as? String, LocalMediaOwnership.validToken(token),
             let file = args["fileId"] as? String, LocalMediaOwnership.validToken(file) else { return nil }
+      if version.stringValue == "1", args["recordingKind"] == nil { kind = .audio }
+      else if version.stringValue == "2", args["recordingKind"] as? String == "audioVideo" { kind = .audioVideo }
+      else { return nil }
       self.token = token; self.file = file
+    }
+  }
+  private enum InspectionResult: Sendable {
+    case audio(AppleAacInspectionResult)
+    case video(AppleVideoInspectionResult)
+
+    var file: RecordingFileClosed {
+      switch self {
+      case .audio(let result): return result.file
+      case .video(let result): return result.file
+      }
+    }
+
+    var fields: [String: Any]? {
+      switch self {
+      case .audio(let result): return result.metadata?.fields
+      case .video(let result): return result.metadata?.fields
+      }
     }
   }
   @MainActor private final class Inspection {
     let binding: InspectionBinding
     let file: RecordingOutputFile?
-    var result: AppleAacInspectionResult?
+    var result: InspectionResult?
     var retired = false
     var reply: FlutterResult?, stop: FlutterResult?
     init(_ binding: InspectionBinding, file: RecordingOutputFile? = nil) {
@@ -69,6 +115,7 @@ import FlutterMacOS
   private let channel: FlutterMethodChannel
   private let host: LocalMediaHost
   private let audio: AppleRegisteredAudioSource?
+  private let preview: AppleRecordingVideoPreview?
   private let support: @MainActor () throws -> URL
   private var slot: Slot?
   private var inspection: Inspection?
@@ -78,12 +125,19 @@ import FlutterMacOS
 
   init(messenger: FlutterBinaryMessenger, host: LocalMediaHost,
        audio: AppleRegisteredAudioSource?,
+       textures: FlutterTextureRegistry? = nil,
        support: @escaping @MainActor () throws -> URL = {
          try RecordingBackupPolicy.applicationSupportDirectory()
        }) {
     self.host = host; self.audio = audio; self.support = support
+    preview = textures.map { registry in
+      AppleRecordingVideoPreview(registry: registry, foreground: { [weak host] in
+        host?.foreground == true
+      }, support: support)
+    }
     channel = FlutterMethodChannel(name: "fr.pmietlicki.nonetchat/monitor_recordings",
       binaryMessenger: messenger)
+    preview?.onDrained = { [weak self] in self?.drained() }
     channel.setMethodCallHandler { [weak self] call, result in
       Task { @MainActor in
         guard let self, !self.detached else { return }
@@ -97,7 +151,9 @@ import FlutterMacOS
     }
   }
 
-  var isDrained: Bool { calls == 0 && (slot?.released ?? true) && (inspection?.released ?? true) }
+  var isDrained: Bool {
+    calls == 0 && (slot?.released ?? true) && (inspection?.released ?? true) && (preview?.isDrained ?? true)
+  }
   func owns(_ key: LocalMediaHost.Key, nonce: String) -> Bool {
     guard let slot, !slot.released else { return false }
     return slot.binding.session == key.token && slot.binding.account == key.account &&
@@ -112,13 +168,23 @@ import FlutterMacOS
       // acquire a receiver, disclosure, file, permission or microphone.
       reply(!closing && !detached && audio?.isRegistered == true ? 3 : 0); return
     }
+    if call.method == "recordingVideoCapabilities" {
+      reply(!closing && !detached && preview?.available == true && audio?.isRegistered == true ? 4 : 0)
+      return
+    }
+    if call.method.hasPrefix("nonetApplePreview") {
+      guard let preview else { reply(FlutterMethodNotImplemented); return }
+      preview.handle(call, reply: reply); return
+    }
     if call.method == "nonetAppleInspectCapabilities" { reply(closing || detached ? 0 : 1); return }
-    if call.method == "nonetAppleInspectAudio" || call.method == "nonetAppleInspectStop" {
+    if ["nonetAppleInspectAudio", "nonetAppleInspectMedia", "nonetAppleInspectStop"].contains(call.method) {
       guard let args = call.arguments as? [String: Any], let binding = InspectionBinding(args) else {
         reply(FlutterError(code: "UNAVAILABLE", message: "Invalid recording inspection", details: nil)); return
       }
       if call.method == "nonetAppleInspectStop" { stopInspection(binding, reply: reply) }
-      else { inspect(args, binding: binding, reply: reply) }
+      else if (call.method == "nonetAppleInspectAudio") == (binding.kind == .audio) {
+        inspect(args, binding: binding, reply: reply)
+      } else { inspectionFailure(reply, binding, released: inspection?.binding != binding || inspection?.released == true) }
       return
     }
     guard ["recordingStart", "recordingState", "recordingStop"].contains(call.method) else {
@@ -141,8 +207,9 @@ import FlutterMacOS
 
   private func start(_ args: [String: Any], binding: Binding, reply: @escaping FlutterResult) {
     guard !closing, !detached, (inspection?.released ?? true), let audio, audio.isRegistered,
+          binding.kind == .audio || preview?.available == true,
           let key = host.binding(token: binding.session, account: binding.account),
-          host.permitsRecording(key, nonce: binding.recording, acquiring: true),
+          host.permitsRecording(key, nonce: binding.recording, kind: binding.kind, acquiring: true),
           let peer = args["peerConnectionId"] as? String,
           let receiver = args["receiverId"] as? String,
           let track = args["trackId"] as? String,
@@ -163,20 +230,23 @@ import FlutterMacOS
     let allowed: @MainActor () -> Bool = { [weak self, weak selected, weak key] in
       guard let self, let selected, let key,
             !self.closing, !self.detached, self.slot === selected else { return false }
-      return self.host.permitsRecording(key, nonce: binding.recording,
+      return self.host.permitsRecording(key, nonce: binding.recording, kind: binding.kind,
         acquiring: selected.owner?.stage != .active)
     }
-    let directory = audio.directory(current: allowed)
+    let directory = audio.directory(current: allowed, includeVideo: binding.kind == .audioVideo)
     selected.directory = directory
     let owner = RecordingCaptureOwner(permitted: allowed, borrow: {
       guard let source = directory.borrow(peerID: peer, receiverID: receiver, trackID: track) else { return nil }
-      return AppleRecordingCaptureSource(selected: source)
+      if binding.kind == .audio { return AppleRecordingCaptureSource(selected: source) }
+      guard let receiver = args["videoReceiverId"] as? String, let track = args["videoTrackId"] as? String,
+            let video = directory.borrow(peerID: peer, receiverID: receiver, trackID: track) else { return nil }
+      return AppleRecordingCaptureSource(selected: source, selectedVideo: video)
     }, writer: { [support] source in
       guard let source = source as? AppleRecordingCaptureSource, source.isCurrent,
             let root = try? support() else { return nil }
       let account = SHA256.hash(data: Data(binding.account.utf8)).map { String(format: "%02x", $0) }.joined()
       let file = RecordingOutputFile(support: root, path: path, accountHash: account, id: binding.file,
-        maximumBytes: budget,
+        content: binding.kind == .audio ? .audio : .audioVideo, maximumBytes: budget,
         backup: { leaf in
           // Native storage already protected all three levels before reserving
           // its marker. Re-read uncached flags immediately before file creation.
@@ -240,6 +310,7 @@ import FlutterMacOS
   private func drained() { if closing && isDrained { onDrained?() } }
   func requestClose() -> Bool {
     closing = true
+    preview?.requestClose()
     slot?.owner?.stop()
     inspection?.retired = true
     inspection?.file?.retireReads()
@@ -247,11 +318,13 @@ import FlutterMacOS
   }
   func cancelClose() -> Bool {
     guard !detached, isDrained else { return false }
+    preview?.cancelClose()
     closing = false; return true
   }
   func detach() -> Bool {
     guard isDrained else { return false }
     detached = true; closing = true
+    preview?.onDrained = nil
     channel.setMethodCallHandler(nil); onDrained = nil
     return true
   }
@@ -278,17 +351,25 @@ import FlutterMacOS
     let prefix = root.appendingPathComponent("NoNetChatRecordings", isDirectory: true).path + "/"
     guard path.hasPrefix(prefix) else { inspectionFailure(reply, binding, released: true); return }
     let parts = path.dropFirst(prefix.count).split(separator: "/", omittingEmptySubsequences: false)
-    guard parts.count == 3, parts[1] == binding.file, parts[2] == "audio.m4a" else {
+    let content: RecordingFileContent = binding.kind == .audio ? .audio : .audioVideo
+    guard parts.count == 3, parts[1] == binding.file, parts[2] == content.filename else {
       inspectionFailure(reply, binding, released: true); return
     }
     // Read-only verification does not grant a new writing/backup capability.
     let file = RecordingOutputFile(support: root, path: path, accountHash: String(parts[0]),
-      id: binding.file, access: .input, backup: { _ in true })
+      id: binding.file, content: content, access: .input, backup: { _ in true })
     let job = Inspection(binding, file: file)
     inspection = job; job.reply = reply
-    reading.async {
-      let proof = AppleAacInspection.read(file)
-      Task { @MainActor [weak self] in self?.inspected(job, result: proof) }
+    if content == .audio {
+      reading.async {
+        let proof = AppleAacInspection.read(file)
+        Task { @MainActor [weak self] in self?.inspected(job, result: .audio(proof)) }
+      }
+    } else {
+      Task.detached { [weak self] in
+        let proof = await AppleVideoInspection.read(file)
+        await self?.inspected(job, result: .video(proof))
+      }
     }
   }
 
@@ -302,7 +383,7 @@ import FlutterMacOS
     finishInspection(job)
   }
 
-  private func inspected(_ job: Inspection, result: AppleAacInspectionResult) {
+  private func inspected(_ job: Inspection, result: InspectionResult) {
     guard inspection === job, job.result == nil else { return }
     job.result = result
     finishInspection(job)
@@ -311,8 +392,8 @@ import FlutterMacOS
   private func finishInspection(_ job: Inspection) {
     if let result = job.result, let reply = job.reply {
       job.reply = nil
-      if !job.retired, result.file.valid, let metadata = result.metadata {
-        reply(inspectionProof(job).merging(metadata.fields) { _, new in new })
+      if !job.retired, result.file.valid, let fields = result.fields {
+        reply(inspectionProof(job).merging(fields) { _, new in new })
       } else { inspectionFailure(reply, job.binding, released: job.released) }
     }
     if job.result != nil || job.file == nil, let reply = job.stop {

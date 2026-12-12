@@ -78,7 +78,8 @@ final class ArrivalNotifications {
     center.getPendingNotificationRequests { requests in
       self.io.async {
         do {
-          guard let row = try self.read(key), row["nonce"] as? String == nonce, row["owner"] as? String == self.owner() else {
+          guard !self.owner().isEmpty, let row = try self.read(key),
+                row["nonce"] as? String == nonce, row["owner"] as? String == self.owner() else {
             finish(.success(true)); return
           }
           // Reserve in-flight admissions as well as requests already in the OS.
@@ -93,14 +94,15 @@ final class ArrivalNotifications {
           presentation["payload"] = String(data: try JSONSerialization.data(withJSONObject: payload), encoding: .utf8)!
           try self.post(presentation) { outcome in
             self.io.async {
-              if case .failure = outcome, let current = try? self.read(key), current["nonce"] as? String == nonce {
+              if case .failure = outcome, !self.owner().isEmpty,
+                 let current = try? self.read(key), current["nonce"] as? String == nonce {
                 try? FileManager.default.removeItem(at: self.root().appendingPathComponent(key + ".json"))
               }
               finish(outcome)
             }
           }
         } catch {
-          if let current = try? self.read(key), current["nonce"] as? String == nonce {
+          if !self.owner().isEmpty, let current = try? self.read(key), current["nonce"] as? String == nonce {
             try? FileManager.default.removeItem(at: self.root().appendingPathComponent(key + ".json"))
           }
           finish(.failure(error))
