@@ -50,6 +50,9 @@
 		F56AF9D7234216BEA2E6A759 /* RecordingVideoWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB7D49DC8DC061D529CA1FF /* RecordingVideoWorker.swift */; };
 		A52850914F50798665CAA85C /* RecordingCaptureOwner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A70C43FCF3376E3003E326E /* RecordingCaptureOwner.swift */; };
 		A494DBE924ECC55411578FFA /* AppleRecordingCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1F57CA90C410EAA8461AAB /* AppleRecordingCapture.swift */; };
+		912C596490DC4D6298EA93B2 /* AppleVoiceMemoBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82A0FB0F25654D518BC6995B /* AppleVoiceMemoBridge.swift */; };
+		D79E5067903B4D3D8FC41C5A /* AppleVoiceMemoMicrophone.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D4A3F287FF4C8EB85671E2 /* AppleVoiceMemoMicrophone.swift */; };
+		CD15902FD7994C128E866900 /* RecordingVoiceMemoProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7ECB585CAD4CD0BA0D7121 /* RecordingVoiceMemoProgram.swift */; };
 		2118C8267BFCA571FF27E5AF /* RecordingContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 134EA078448D402B019D223A /* RecordingContainer.swift */; };
 		BC3DA294FBEF2EDA74F179E0 /* AppleAacInspection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C01CE3A3D000F1B35F0D644D /* AppleAacInspection.swift */; };
 		814E994735062034B84FACFD /* AppleVideoInspection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E1349850E76126CB66AB4F5 /* AppleVideoInspection.swift */; };
@@ -175,6 +178,9 @@
 		2DB7D49DC8DC061D529CA1FF /* RecordingVideoWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecordingVideoWorker.swift; path = "../apple/RecordingVideoWorker.swift"; sourceTree = SOURCE_ROOT; };
 		7A70C43FCF3376E3003E326E /* RecordingCaptureOwner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecordingCaptureOwner.swift; path = "../apple/RecordingCaptureOwner.swift"; sourceTree = SOURCE_ROOT; };
 		7A1F57CA90C410EAA8461AAB /* AppleRecordingCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleRecordingCapture.swift; path = "../apple/AppleRecordingCapture.swift"; sourceTree = SOURCE_ROOT; };
+		82A0FB0F25654D518BC6995B /* AppleVoiceMemoBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleVoiceMemoBridge.swift; path = "../apple/AppleVoiceMemoBridge.swift"; sourceTree = SOURCE_ROOT; };
+		D5D4A3F287FF4C8EB85671E2 /* AppleVoiceMemoMicrophone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleVoiceMemoMicrophone.swift; path = "../apple/AppleVoiceMemoMicrophone.swift"; sourceTree = SOURCE_ROOT; };
+		DA7ECB585CAD4CD0BA0D7121 /* RecordingVoiceMemoProgram.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecordingVoiceMemoProgram.swift; path = "../apple/RecordingVoiceMemoProgram.swift"; sourceTree = SOURCE_ROOT; };
 		134EA078448D402B019D223A /* RecordingContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecordingContainer.swift; path = "../apple/RecordingContainer.swift"; sourceTree = SOURCE_ROOT; };
 		C01CE3A3D000F1B35F0D644D /* AppleAacInspection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleAacInspection.swift; path = "../apple/AppleAacInspection.swift"; sourceTree = SOURCE_ROOT; };
 		6E1349850E76126CB66AB4F5 /* AppleVideoInspection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleVideoInspection.swift; path = "../apple/AppleVideoInspection.swift"; sourceTree = SOURCE_ROOT; };
@@ -291,6 +297,9 @@
 				E36F6BF1C21547358FC46DB4 /* AppleTalkiePcmOutput.swift */,
 				134EA078448D402B019D223A /* RecordingContainer.swift */,
 				7A1F57CA90C410EAA8461AAB /* AppleRecordingCapture.swift */,
+				82A0FB0F25654D518BC6995B /* AppleVoiceMemoBridge.swift */,
+				D5D4A3F287FF4C8EB85671E2 /* AppleVoiceMemoMicrophone.swift */,
+				DA7ECB585CAD4CD0BA0D7121 /* RecordingVoiceMemoProgram.swift */,
 				7A70C43FCF3376E3003E326E /* RecordingCaptureOwner.swift */,
 				050B9E45CF7AEDBAC75B7245 /* AppleRecordingRenderer.swift */,
 				1E7DE64A77AA43BE16F3CDA6 /* RecordingPcmQueue.swift */,
@@ -549,6 +558,9 @@
 				12CF602E62E44F00B0FD90FF /* AppleTalkiePcmOutput.swift in Sources */,
 				2118C8267BFCA571FF27E5AF /* RecordingContainer.swift in Sources */,
 				A494DBE924ECC55411578FFA /* AppleRecordingCapture.swift in Sources */,
+				912C596490DC4D6298EA93B2 /* AppleVoiceMemoBridge.swift in Sources */,
+				D79E5067903B4D3D8FC41C5A /* AppleVoiceMemoMicrophone.swift in Sources */,
+				CD15902FD7994C128E866900 /* RecordingVoiceMemoProgram.swift in Sources */,
 				A52850914F50798665CAA85C /* RecordingCaptureOwner.swift in Sources */,
 				E92BACFBEB9FCC8E8C46F4A5 /* AppleRecordingRenderer.swift in Sources */,
 				F1C0CE635E386904A8FC9101 /* RecordingPcmQueue.swift in Sources */,

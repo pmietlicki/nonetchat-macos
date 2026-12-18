@@ -1,7 +1,7 @@
 // Native admission only: no Flutter, radio, microphone, recording or persistence.
 // Shared by iOS/macOS. All mutable state stays on the platform's main actor.
 @MainActor final class LocalMediaOwnership {
-  enum Role { case monitor, listener }
+  enum Role { case monitor, listener, voiceMemo }
   enum RecordingKind: String, Sendable { case audio, audioVideo }
 
   final class Key {
@@ -91,7 +91,8 @@
 
   func reserveCapture(_ key: Key) -> Bool {
     guard current(key), let owner = claim, owner.presented,
-          owner.role == .monitor, !owner.active, !owner.acquiring else { return false }
+          (owner.role == .monitor || owner.role == .voiceMemo),
+          !owner.active, !owner.acquiring else { return false }
     claim?.acquiring = true; return true
   }
 
@@ -103,7 +104,7 @@
 
   func reserveRecording(_ key: Key, nonce: String, kind: RecordingKind = .audio) -> Bool {
     guard current(key), let owner = claim, owner.active, owner.presented,
-          Self.validToken(nonce),
+          Self.validToken(nonce), (owner.role != .voiceMemo || kind == .audio),
           owner.recording == nil || ownsRecording(key, nonce: nonce, kind: kind) else { return false }
     if owner.role == .listener {
       guard visible(), current(key) else { return false }

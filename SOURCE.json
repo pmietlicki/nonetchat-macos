@@ -6,8 +6,8 @@
       "transform": "copy"
     },
     "apple/AppleAacInspection.swift": {
-      "sha256": "4648c5c8042d3d1a0ced4d24040858a1e626aac87de78a35958a0059f5ed159b",
-      "sourceSha256": "4648c5c8042d3d1a0ced4d24040858a1e626aac87de78a35958a0059f5ed159b",
+      "sha256": "0defe9c867168b61a258b18ac700b5b5980d679c9942e8fae4291ccf6226de08",
+      "sourceSha256": "0defe9c867168b61a258b18ac700b5b5980d679c9942e8fae4291ccf6226de08",
       "transform": "copy"
     },
     "apple/AppleFastLanePlugin.swift": {
@@ -16,8 +16,8 @@
       "transform": "copy"
     },
     "apple/AppleLocalMediaPlugin.swift": {
-      "sha256": "36faf8d33a16d8cb66d4e9225d35cac6a8daf33d015c4bd1dc622ceee64720ca",
-      "sourceSha256": "36faf8d33a16d8cb66d4e9225d35cac6a8daf33d015c4bd1dc622ceee64720ca",
+      "sha256": "5a350040b8ee7db68a7f69aaa84e242c556c18f4c7f620ceebec14c330ed5008",
+      "sourceSha256": "5a350040b8ee7db68a7f69aaa84e242c556c18f4c7f620ceebec14c330ed5008",
       "transform": "copy"
     },
     "apple/AppleReceivedAudioSources.swift": {
@@ -26,13 +26,13 @@
       "transform": "copy"
     },
     "apple/AppleRecordingBridge.swift": {
-      "sha256": "9cf7edb43164f29a8cd574eeecf757562a7fbab08962c35ea3f6639f664cc561",
-      "sourceSha256": "9cf7edb43164f29a8cd574eeecf757562a7fbab08962c35ea3f6639f664cc561",
+      "sha256": "a84ac97844bbda0e5a71cfb9dc3b594a2530a8e7b726f0d81967bd67224a2c36",
+      "sourceSha256": "a84ac97844bbda0e5a71cfb9dc3b594a2530a8e7b726f0d81967bd67224a2c36",
       "transform": "copy"
     },
     "apple/AppleRecordingCapture.swift": {
-      "sha256": "4a07dd3db58a3125e56c735be3306adb9c23790bfcbc7ccb7be06a0e71c04e20",
-      "sourceSha256": "4a07dd3db58a3125e56c735be3306adb9c23790bfcbc7ccb7be06a0e71c04e20",
+      "sha256": "35bd861ac948e37a14da6ce2a7e27a1f3be8903eb39736bd2c88e29f0321f5fe",
+      "sourceSha256": "35bd861ac948e37a14da6ce2a7e27a1f3be8903eb39736bd2c88e29f0321f5fe",
       "transform": "copy"
     },
     "apple/AppleRecordingRenderer.swift": {
@@ -41,8 +41,8 @@
       "transform": "copy"
     },
     "apple/AppleRecordingVideoPreview.swift": {
-      "sha256": "bf2a51fd59780fac437311ffd92451c68b0d75c78c2988fe419622edcb6aa80e",
-      "sourceSha256": "bf2a51fd59780fac437311ffd92451c68b0d75c78c2988fe419622edcb6aa80e",
+      "sha256": "330bbb10d8939fd87ccb27a00b2be1ad0233c34bcda387702895f55126d03980",
+      "sourceSha256": "330bbb10d8939fd87ccb27a00b2be1ad0233c34bcda387702895f55126d03980",
       "transform": "copy"
     },
     "apple/AppleTalkiePcmOutput.swift": {
@@ -53,6 +53,16 @@
     "apple/AppleVideoInspection.swift": {
       "sha256": "1f4996fb5800c3ef3b988706d06505461c18d398c85b08dfd308e136a796f405",
       "sourceSha256": "1f4996fb5800c3ef3b988706d06505461c18d398c85b08dfd308e136a796f405",
+      "transform": "copy"
+    },
+    "apple/AppleVoiceMemoBridge.swift": {
+      "sha256": "d2b2e4b0bd749013bb8d56b73d03fe3238073cca89e8d3d101b8190b7a55318f",
+      "sourceSha256": "d2b2e4b0bd749013bb8d56b73d03fe3238073cca89e8d3d101b8190b7a55318f",
+      "transform": "copy"
+    },
+    "apple/AppleVoiceMemoMicrophone.swift": {
+      "sha256": "6ab529079fb94287ccb3735f8993d43ff5e564262f86725495f185bc1f23472b",
+      "sourceSha256": "6ab529079fb94287ccb3735f8993d43ff5e564262f86725495f185bc1f23472b",
       "transform": "copy"
     },
     "apple/AppleWebRTCRegistration.swift": {
@@ -76,13 +86,13 @@
       "transform": "copy"
     },
     "apple/LocalMediaHost.swift": {
-      "sha256": "1f8446aaa91829c4079e2df0b764a400a95f03808aa9056f886362914be16bb3",
-      "sourceSha256": "1f8446aaa91829c4079e2df0b764a400a95f03808aa9056f886362914be16bb3",
+      "sha256": "90db7c3ffb659cb491b20b538121a76bfc4f405a205c4a78732828ce73ab4e14",
+      "sourceSha256": "90db7c3ffb659cb491b20b538121a76bfc4f405a205c4a78732828ce73ab4e14",
       "transform": "copy"
     },
     "apple/LocalMediaOwnership.swift": {
-      "sha256": "6eec11372f6f9b5d0f372ca304625bb5fb9fa5f360fc1c016e42705f8de79be4",
-      "sourceSha256": "6eec11372f6f9b5d0f372ca304625bb5fb9fa5f360fc1c016e42705f8de79be4",
+      "sha256": "52de7809c4db0bb17000c022a34a31f653d2b77230db02f5e863013bba8e4a2d",
+      "sourceSha256": "52de7809c4db0bb17000c022a34a31f653d2b77230db02f5e863013bba8e4a2d",
       "transform": "copy"
     },
     "apple/MacLocalMediaPresentation.swift": {
@@ -91,8 +101,8 @@
       "transform": "copy"
     },
     "apple/NotificationActions.swift": {
-      "sha256": "efcfda86d234c6677f476087ec75d7fc842682a0e0b11982a51e9f86000ad265",
-      "sourceSha256": "efcfda86d234c6677f476087ec75d7fc842682a0e0b11982a51e9f86000ad265",
+      "sha256": "8d8305c96714ad23feee0fa58e800176daa34058ff88d9403eb299f653aab1b6",
+      "sourceSha256": "8d8305c96714ad23feee0fa58e800176daa34058ff88d9403eb299f653aab1b6",
       "transform": "copy"
     },
     "apple/ReceivedAudioSources.swift": {
@@ -101,13 +111,13 @@
       "transform": "copy"
     },
     "apple/RecordingAacWorker.swift": {
-      "sha256": "5d931d6db9b59cba82307a22a3cbaa5e3ceef444c70591c25f9c3a40c98ed549",
-      "sourceSha256": "5d931d6db9b59cba82307a22a3cbaa5e3ceef444c70591c25f9c3a40c98ed549",
+      "sha256": "e0cad7458c136fa66b4e64bfc7bd200b484013d0f722703c437f029b742f4c4b",
+      "sourceSha256": "e0cad7458c136fa66b4e64bfc7bd200b484013d0f722703c437f029b742f4c4b",
       "transform": "copy"
     },
     "apple/RecordingBackupPolicy.swift": {
-      "sha256": "6c2100ebdf1790e90819b04f8e72d737f3dd0a450b78fd969aff0021dd665295",
-      "sourceSha256": "6c2100ebdf1790e90819b04f8e72d737f3dd0a450b78fd969aff0021dd665295",
+      "sha256": "765fb3e816c39fd9a2a6b7518c5b03756450a88bf1b14f4cb02c86702a47578a",
+      "sourceSha256": "765fb3e816c39fd9a2a6b7518c5b03756450a88bf1b14f4cb02c86702a47578a",
       "transform": "copy"
     },
     "apple/RecordingCaptureOwner.swift": {
@@ -116,13 +126,13 @@
       "transform": "copy"
     },
     "apple/RecordingContainer.swift": {
-      "sha256": "1ea909f815b7f5654c3212bb6e6c8a33df321f71d069e151ed94b406c6dea128",
-      "sourceSha256": "1ea909f815b7f5654c3212bb6e6c8a33df321f71d069e151ed94b406c6dea128",
+      "sha256": "f50f11236e137fad458fa97c34b8e77da23fa322292f15b050cff9f7108778ff",
+      "sourceSha256": "f50f11236e137fad458fa97c34b8e77da23fa322292f15b050cff9f7108778ff",
       "transform": "copy"
     },
     "apple/RecordingOutputFile.swift": {
-      "sha256": "d718362662792693305009347f19e01849ec2bc4c6ddd8f4a56a60d3156ec260",
-      "sourceSha256": "d718362662792693305009347f19e01849ec2bc4c6ddd8f4a56a60d3156ec260",
+      "sha256": "12161bfb03397ab903121182c8b36192e6c809a377a0cbeeaa00f837de85d2f6",
+      "sourceSha256": "12161bfb03397ab903121182c8b36192e6c809a377a0cbeeaa00f837de85d2f6",
       "transform": "copy"
     },
     "apple/RecordingPcmQueue.swift": {
@@ -138,6 +148,11 @@
     "apple/RecordingVideoWorker.swift": {
       "sha256": "545857bc57ba5c1f564b303a38f478e3c695c9f093a605fad81a2993e56ab89a",
       "sourceSha256": "545857bc57ba5c1f564b303a38f478e3c695c9f093a605fad81a2993e56ab89a",
+      "transform": "copy"
+    },
+    "apple/RecordingVoiceMemoProgram.swift": {
+      "sha256": "0f6da98b8ca557eaee255dd0aa7e4cf2b96ed24b0c1c41f60e71ac08cca7ee50",
+      "sourceSha256": "0f6da98b8ca557eaee255dd0aa7e4cf2b96ed24b0c1c41f60e71ac08cca7ee50",
       "transform": "copy"
     },
     "apple/RegisteredPluginSource.swift": {
@@ -166,8 +181,8 @@
       "transform": "copy"
     },
     "macos/Runner.xcodeproj/project.pbxproj": {
-      "sha256": "cf5b44281dbb126b2ed6d759bb05d054a628df90ec21a2f98457f38588560cc7",
-      "sourceSha256": "cf5b44281dbb126b2ed6d759bb05d054a628df90ec21a2f98457f38588560cc7",
+      "sha256": "15fdbd16d8d07c223dde0467eec5f8def21fb5d4a41ddea255eb9652831e7f11",
+      "sourceSha256": "15fdbd16d8d07c223dde0467eec5f8def21fb5d4a41ddea255eb9652831e7f11",
       "transform": "copy"
     },
     "macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist": {
@@ -868,6 +883,6 @@
   },
   "platform": "macos",
   "schema": 1,
-  "sourceRevision": "f41d19199939c41d435e8b484c5bb20f4f083362",
-  "version": "0.5.0"
+  "sourceRevision": "1f80631b7775fcfdb7454a6b9b135e0bea86e6e7",
+  "version": "0.5.1"
 }

@@ -66,10 +66,13 @@ import FlutterMacOS
   private struct InspectionBinding: Equatable, Sendable {
     let token: String, file: String
     let kind: LocalMediaHost.RecordingKind
+    let voiceMemo: Bool, memoPrefix: Bool
     var fields: [String: Any] {
       var fields: [String: Any] = ["version": kind == .audio ? 1 : 2,
         "requestToken": token, "fileId": file]
       if kind == .audioVideo { fields["recordingKind"] = kind.rawValue }
+      if voiceMemo { fields["filePurpose"] = "voiceMemo" }
+      if memoPrefix { fields["recoverMemoPrefix"] = true }
       return fields
     }
     init?(_ args: [String: Any]) {
@@ -80,23 +83,43 @@ import FlutterMacOS
       if version.stringValue == "1", args["recordingKind"] == nil { kind = .audio }
       else if version.stringValue == "2", args["recordingKind"] as? String == "audioVideo" { kind = .audioVideo }
       else { return nil }
+      if let purpose = args["filePurpose"] {
+        guard kind == .audio, purpose as? String == "voiceMemo" else { return nil }
+        voiceMemo = true
+      } else { voiceMemo = false }
+      if let recovery = args["recoverMemoPrefix"] {
+        guard voiceMemo, let flag = recovery as? NSNumber, CFGetTypeID(flag) == CFBooleanGetTypeID(),
+              flag.boolValue else { return nil }
+        memoPrefix = true
+      } else { memoPrefix = false }
       self.token = token; self.file = file
     }
   }
   private enum InspectionResult: Sendable {
-    case audio(AppleAacInspectionResult)
+    case audio(AppleAacInspectionResult, sha256: String?)
     case video(AppleVideoInspectionResult)
 
     var file: RecordingFileClosed {
       switch self {
-      case .audio(let result): return result.file
+      case .audio(let result, _): return result.file
       case .video(let result): return result.file
       }
     }
 
     var fields: [String: Any]? {
       switch self {
-      case .audio(let result): return result.metadata?.fields
+      case .audio(let result, let sha256):
+        guard var fields = result.metadata?.fields else { return nil }
+        if let sha256 { fields["sha256"] = sha256 }
+        if let recovery = result.recovered {
+          let offsets = recovery.durationWords.map { Int64($0.offset) }
+          let words = Data(recovery.durationWords.flatMap { $0.bytes })
+          fields["sourceBytes"] = recovery.sourceBytes
+          fields["recoveredSha256"] = recovery.sha256
+          fields["durationOffsets"] = FlutterStandardTypedData(int64: offsets.withUnsafeBytes { Data($0) })
+          fields["durationBytes"] = FlutterStandardTypedData(bytes: words)
+        }
+        return fields
       case .video(let result): return result.metadata?.fields
       }
     }
@@ -127,7 +150,7 @@ import FlutterMacOS
        audio: AppleRegisteredAudioSource?,
        textures: FlutterTextureRegistry? = nil,
        support: @escaping @MainActor () throws -> URL = {
-         try RecordingBackupPolicy.applicationSupportDirectory()
+         try RecordingBackupPolicy.recordingSupportDirectory()
        }) {
     self.host = host; self.audio = audio; self.support = support
     preview = textures.map { registry in
@@ -177,14 +200,16 @@ import FlutterMacOS
       preview.handle(call, reply: reply); return
     }
     if call.method == "nonetAppleInspectCapabilities" { reply(closing || detached ? 0 : 1); return }
-    if ["nonetAppleInspectAudio", "nonetAppleInspectMedia", "nonetAppleInspectStop"].contains(call.method) {
+    if ["nonetAppleInspectAudio", "nonetAppleInspectMedia", "nonetAppleInspectMemoPrefix",
+        "nonetAppleInspectStop"].contains(call.method) {
       guard let args = call.arguments as? [String: Any], let binding = InspectionBinding(args) else {
         reply(FlutterError(code: "UNAVAILABLE", message: "Invalid recording inspection", details: nil)); return
       }
+      let operation = binding.memoPrefix ? "nonetAppleInspectMemoPrefix" :
+        binding.kind == .audio ? "nonetAppleInspectAudio" : "nonetAppleInspectMedia"
       if call.method == "nonetAppleInspectStop" { stopInspection(binding, reply: reply) }
-      else if (call.method == "nonetAppleInspectAudio") == (binding.kind == .audio) {
-        inspect(args, binding: binding, reply: reply)
-      } else { inspectionFailure(reply, binding, released: inspection?.binding != binding || inspection?.released == true) }
+      else if call.method == operation { inspect(args, binding: binding, reply: reply) }
+      else { inspectionFailure(reply, binding, released: inspection?.binding != binding || inspection?.released == true) }
       return
     }
     guard ["recordingStart", "recordingState", "recordingStop"].contains(call.method) else {
@@ -355,15 +380,34 @@ import FlutterMacOS
     guard parts.count == 3, parts[1] == binding.file, parts[2] == content.filename else {
       inspectionFailure(reply, binding, released: true); return
     }
+    let budget: Int?
+    let loan: RecordingMemoFileLoan?
+    let memo: (bytes: Int, sha256: String)?
+    if binding.voiceMemo {
+      guard args["fileAccount"] as? String == String(parts[0]),
+            let hash = args["fileBinding"] as? String, let sha256 = args["sha256"] as? String,
+            let originalBudget = RecordingOutputFile.budget(args["fileBudget"]),
+            let bytes = RecordingOutputFile.budget(args["bytes"]), bytes <= originalBudget,
+            let descriptor = args["fileLock"] as? NSNumber,
+            CFGetTypeID(descriptor) != CFBooleanGetTypeID(),
+            let fd = Int32(descriptor.stringValue),
+            let original = RecordingMemoFileLoan(binding: hash, descriptor: fd) else {
+        inspectionFailure(reply, binding, released: true); return
+      }
+      budget = originalBudget; loan = original; memo = (bytes, sha256)
+    } else {
+      budget = nil; loan = nil; memo = nil
+    }
     // Read-only verification does not grant a new writing/backup capability.
     let file = RecordingOutputFile(support: root, path: path, accountHash: String(parts[0]),
-      id: binding.file, content: content, access: .input, backup: { _ in true })
+      id: binding.file, content: content, access: .input, maximumBytes: budget,
+      memoLoan: loan, backup: { _ in true })
     let job = Inspection(binding, file: file)
     inspection = job; job.reply = reply
     if content == .audio {
       reading.async {
-        let proof = AppleAacInspection.read(file)
-        Task { @MainActor [weak self] in self?.inspected(job, result: .audio(proof)) }
+        let proof = AppleAacInspection.read(file, memo: memo, recovering: binding.memoPrefix)
+        Task { @MainActor [weak self] in self?.inspected(job, result: .audio(proof, sha256: memo?.sha256)) }
       }
     } else {
       Task.detached { [weak self] in

@@ -26,6 +26,27 @@ enum RecordingFileContent: Sendable {
 
 enum RecordingFileAccess: Sendable { case output, input }
 
+enum RecordingAacProfile: Sendable {
+  case monitor, voiceMemo
+
+  var sampleRate: Int { self == .voiceMemo ? 44_100 : 16_000 }
+  var bitRate: Int { self == .voiceMemo ? 64_000 : 20_000 }
+}
+
+/// The local memo marker and the already borrowed account lock must agree.
+struct RecordingMemoFileLoan: Sendable {
+  let binding: String
+  let descriptor: Int32
+
+  init?(binding: String, descriptor: Int32) {
+    guard binding.utf8.count == 64,
+          binding.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+          descriptor >= 0 else { return nil }
+    self.binding = binding
+    self.descriptor = descriptor
+  }
+}
+
 /// The segmented writer's IO state, independent of its SDK callback adapter.
 /// Initialization and complete media segments form one immutable prefix. A
 /// quota stop may keep that prefix; IO/order failures may never validate it.
@@ -107,6 +128,9 @@ final class RecordingOutputFile: @unchecked Sendable {
   private let support: URL
   private let path: String, account: String, id: String
   let content: RecordingFileContent
+  let audioProfile: RecordingAacProfile
+  private let memoBinding: String?
+  private var memoDescriptor: Int32?
   private let access: RecordingFileAccess
   private let maximumBytes: Int?
   private let backup: @Sendable (URL) -> Bool
@@ -124,13 +148,19 @@ final class RecordingOutputFile: @unchecked Sendable {
   init(support: URL, path: String, accountHash: String, id: String,
        content: RecordingFileContent = .audio,
        access: RecordingFileAccess = .output,
-       maximumBytes: Int? = nil,
+       maximumBytes: Int? = nil, memoLoan: RecordingMemoFileLoan? = nil,
        backup: @escaping @Sendable (URL) -> Bool, calls: Calls = Calls()) {
-    self.support = support.resolvingSymlinksInPath().standardizedFileURL
+    // The caller owns the canonical app-support root. Keep its POSIX spelling
+    // for the exact path check and the original descriptor checks.
+    self.support = support
     self.path = path; account = accountHash; self.id = id
     self.content = content
     self.access = access
     self.maximumBytes = maximumBytes
+    audioProfile = memoLoan == nil ? .monitor : .voiceMemo
+    memoBinding = memoLoan?.binding
+    // Duplicate the original descriptor before a caller can yield to its worker.
+    memoDescriptor = memoLoan.map { fcntl($0.descriptor, F_DUPFD_CLOEXEC, 0) }
     self.backup = backup; self.calls = calls
   }
 
@@ -146,6 +176,16 @@ final class RecordingOutputFile: @unchecked Sendable {
     guard support.isFileURL, Self.valid(account, count: 64, alphabet: "0123456789abcdef"),
           Self.valid(id, count: 24, alphabet: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"),
           !path.contains("\0") else { failed = true; return false }
+    if memoBinding != nil {
+      guard content == .audio, let descriptor = memoDescriptor, descriptor >= 0 else {
+        failed = true; return false
+      }
+      memoDescriptor = nil // The pin owns either the handle or the failed close.
+      guard pin(descriptor, at: support.appendingPathComponent(".NoNetChatRecordings_\(account).lock"),
+                directory: false), unchanged(), flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
+        failed = true; return false
+      }
+    }
     let directory = support.appendingPathComponent("NoNetChatRecordings", isDirectory: true)
       .appendingPathComponent(account, isDirectory: true).appendingPathComponent(id, isDirectory: true)
     guard path == directory.appendingPathComponent(content.filename).path else { failed = true; return false }
@@ -170,7 +210,7 @@ final class RecordingOutputFile: @unchecked Sendable {
       failed = true; return false
     }
     markerFD = pins.last?.fd
-    guard let bytes = readMarker(), Self.marker(bytes, account: account, id: id) else {
+    guard let bytes = readMarker(), matchesMarker(bytes) else {
       failed = true; return false
     }
     marker = bytes
@@ -183,7 +223,10 @@ final class RecordingOutputFile: @unchecked Sendable {
     outputFD = pins.last?.fd
     created = true
     if access == .input {
-      guard let size = pins.last?.identity.st_size, size > 0, size <= Int.max else { failed = true; return false }
+      guard let size = pins.last?.identity.st_size, size > 0, size <= Int.max,
+            memoBinding == nil || maximumBytes.map({ size <= $0 }) == true else {
+        failed = true; return false
+      }
       count = Int(size)
     }
     guard let fd = outputFD, (access == .input || fchmod(fd, mode_t(0o600)) == 0),
@@ -278,6 +321,8 @@ final class RecordingOutputFile: @unchecked Sendable {
     }
     // No later code, including deinit, may touch one of these integer handles.
     pins.removeAll()
+    if let descriptor = memoDescriptor, descriptor >= 0, calls.close(descriptor) != 0 { uncertain = true }
+    memoDescriptor = nil
     let done = RecordingFileClosed(released: !uncertain, valid: !uncertain && !failed,
       bytes: count, byteLimit: limitReached)
     result = done
@@ -322,8 +367,7 @@ final class RecordingOutputFile: @unchecked Sendable {
     guard let fd = markerFD else { return nil }
     // Exact same bounded representation as Windows CheckMarker; do not parse
     // arbitrary JSON or add a guessed length allowance to this local marker.
-    let prefix = "{\"version\":1,\"account\":\"\(account)\",\"id\":\"\(id)\",\"binding\":\""
-    let length = prefix.utf8.count + 64 + 2
+    let length = markerPrefix.utf8.count + 64 + 2
     var info = stat()
     guard fstat(fd, &info) == 0, info.st_size == length else { return nil }
     var data = Data(count: length)
@@ -341,11 +385,20 @@ final class RecordingOutputFile: @unchecked Sendable {
     return complete ? data : nil
   }
 
-  private static func marker(_ data: Data, account: String, id: String) -> Bool {
-    let prefix = Data("{\"version\":1,\"account\":\"\(account)\",\"id\":\"\(id)\",\"binding\":\"".utf8)
+  private var markerPrefix: String {
+    if memoBinding != nil {
+      return "{\"version\":3,\"account\":\"\(account)\",\"id\":\"\(id)\",\"purpose\":\"voiceMemo\",\"binding\":\""
+    }
+    return "{\"version\":1,\"account\":\"\(account)\",\"id\":\"\(id)\",\"binding\":\""
+  }
+
+  private func matchesMarker(_ data: Data) -> Bool {
+    let prefix = Data(markerPrefix.utf8)
     guard data.count == prefix.count + 64 + 2, data.prefix(prefix.count) == prefix,
           data.suffix(2) == Data("\"}".utf8) else { return false }
-    return data.dropFirst(prefix.count).prefix(64).allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
+    let binding = data.dropFirst(prefix.count).prefix(64)
+    if let memoBinding { return binding.elementsEqual(memoBinding.utf8) }
+    return binding.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
   }
 
   private static func valid(_ value: String, count: Int, alphabet: String) -> Bool {
@@ -356,5 +409,6 @@ final class RecordingOutputFile: @unchecked Sendable {
     // Last resort only; never returns a release proof and never retries one
     // of the uncertain descriptors already consumed by explicit finish.
     for p in pins.reversed() { _ = calls.close(p.fd) }
+    if let descriptor = memoDescriptor, descriptor >= 0 { _ = calls.close(descriptor) }
   }
 }

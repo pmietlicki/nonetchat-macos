@@ -95,8 +95,17 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
               DispatchQueue.main.async { result(confirmed) }
             }
             return
+          case "dismissReadPreviews":
+            try self.dismissReadPreviews(args) {
+              DispatchQueue.main.async { result(nil) }
+            }
+            return
           case "pending": value = try self.pending(args)
-          case "purge": try self.purge(args); value = nil
+          case "purge":
+            try self.purge(args) {
+              DispatchQueue.main.async { result(nil) }
+            }
+            return
           case "complete", "deferred":
             guard let token = args["token"] as? String, var row = try self.read(token),
                   row["state"] as? Int == 1 else { DispatchQueue.main.async { result(nil) }; return }
@@ -284,6 +293,9 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
     // Native requests keep their full collision-resistant tag. They are routed
     // by this delegate; the macOS plugin only accepts numeric request IDs.
     content.userInfo = ["nonetOwner": owner, "nonetGeneration": generation, "payload": args["payload"] as? String ?? ""]
+    for key in ["previewScope", "previewTarget", "previewReference", "previewAuthor"] {
+      if let value = args[key] as? String { content.userInfo[key] = value }
+    }
     if let generic = args["previewPrivacy"] as? String {
       content.userInfo["nonetGenericPreview"] = generic == "generic"
       content.userInfo["nonetPreviewSos"] = args["previewIsSos"] as? Bool == true
@@ -412,6 +424,9 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
                 "nonetPreviewSos": true,
                 "payload": request.content.userInfo["payload"] as? String ?? ""
               ]
+              for key in ["previewScope", "previewTarget", "previewReference", "previewAuthor"] {
+                replacement.userInfo[key] = request.content.userInfo[key] as? String
+              }
               sosIds.insert(request.identifier)
               self.addRequest(UNNotificationRequest(identifier: request.identifier,
                 content: replacement, trigger: nil))
@@ -458,7 +473,48 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
       return row
     }
   }
-  private func purge(_ args: [String: Any]) throws {
+  private func dismissReadPreviews(_ args: [String: Any], completion: @escaping () -> Void) throws {
+    guard let account = args["owner"] as? String, !account.isEmpty, account == owner,
+          let scope = args["scope"] as? String, ["contact", "group"].contains(scope),
+          let target = args["target"] as? String, !target.isEmpty,
+          let references = args["references"] as? [String], (1...256).contains(references.count)
+    else { throw Failure.invalid }
+    let read = Set(references)
+    removePreviews(account: account, matching: { request in
+      let info = request.content.userInfo
+      guard request.identifier.hasPrefix("nonet:"),
+            info["nonetOwner"] as? String == account,
+            info["previewScope"] as? String == scope, info["previewTarget"] as? String == target,
+            let reference = info["previewReference"] as? String else { return false }
+      return read.contains(reference)
+    }, completion: completion)
+  }
+
+  private func removePreviews(account: String, matching: @escaping (UNNotificationRequest) -> Bool,
+                              completion: @escaping () -> Void) {
+    let barrier = generation
+    let current = { self.owner == account && self.generation == barrier }
+    pendingAdds.notify(queue: io) {
+      guard current() else { completion(); return }
+      self.center.getPendingNotificationRequests { pending in
+        self.io.async {
+          guard current() else { completion(); return }
+          self.center.removePendingNotificationRequests(
+            withIdentifiers: pending.filter(matching).map { $0.identifier })
+          self.center.getDeliveredNotifications { delivered in
+            self.io.async {
+              defer { completion() }
+              guard current() else { return }
+              self.center.removeDeliveredNotifications(
+                withIdentifiers: delivered.map { $0.request }.filter(matching).map { $0.identifier })
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private func purge(_ args: [String: Any], completion: @escaping () -> Void) throws {
     previewMutationEpoch += 1
     if let scope = args["scope"] as? String, ["endedContact", "endedGroup"].contains(scope) {
       guard let target = args["target"] as? String, !target.isEmpty, target.utf8.count <= 256,
@@ -478,28 +534,11 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
       let retired = tokens
       let peer = SHA256.hash(data: Data(target.utf8)).map { String(format: "%02x", $0) }.joined()
       let sosThread = "nonet:sos:\(kind):\(peer):\(reference)"
-      center.getDeliveredNotifications { values in
-        self.io.async {
-          guard self.owner == account else { return }
-          let ids = values.filter {
-            $0.request.content.userInfo["nonetOwner"] as? String == account &&
-              (($0.request.content.userInfo["nonetToken"] as? String).map(retired.contains) == true ||
-               $0.request.content.threadIdentifier == sosThread)
-          }.map { $0.request.identifier }
-          self.center.removeDeliveredNotifications(withIdentifiers: ids)
-        }
-      }
-      center.getPendingNotificationRequests { values in
-        self.io.async {
-          guard self.owner == account else { return }
-          let ids = values.filter {
-            $0.content.userInfo["nonetOwner"] as? String == account &&
-              (($0.content.userInfo["nonetToken"] as? String).map(retired.contains) == true ||
-               $0.content.threadIdentifier == sosThread)
-          }.map { $0.identifier }
-          self.center.removePendingNotificationRequests(withIdentifiers: ids)
-        }
-      }
+      removePreviews(account: account, matching: { request in
+        request.content.userInfo["nonetOwner"] as? String == account &&
+          ((request.content.userInfo["nonetToken"] as? String).map(retired.contains) == true ||
+           request.content.threadIdentifier == sosThread)
+      }, completion: completion)
       return
     }
     if args["scope"] as? String == "public" {
@@ -510,55 +549,60 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
       let tag = "nonet:area:\(reference):\(generation)", account = owner
       center.removeDeliveredNotifications(withIdentifiers: [tag])
       center.removePendingNotificationRequests(withIdentifiers: [tag])
-      center.getDeliveredNotifications { values in
-        self.io.async {
-          guard self.owner == account else { return }
-          let ids = values.filter { notification in
-            let info = notification.request.content.userInfo
-            guard info["nonetOwner"] as? String == account,
-                  let payload = info["payload"] as? String,
-                  let data = payload.data(using: .utf8),
-                  let decoded = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-            else { return false }
-            return decoded["action"] as? String == "OPEN_AREA_ACTIVITY" &&
-              decoded["postId"] as? String == reference
-          }.map { $0.request.identifier }
-          self.center.removeDeliveredNotifications(withIdentifiers: ids)
-        }
-      }
+      removePreviews(account: account, matching: { request in
+        let info = request.content.userInfo
+        guard info["nonetOwner"] as? String == account,
+              let payload = info["payload"] as? String,
+              let data = payload.data(using: .utf8),
+              let decoded = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        else { return false }
+        return decoded["action"] as? String == "OPEN_AREA_ACTIVITY" &&
+          decoded["postId"] as? String == reference
+      }, completion: completion)
       return
     }
+    let account = owner
+    guard !account.isEmpty else { completion(); return }
+    let scope = args["scope"] as? String, target = args["target"] as? String
+    let reference = args["reference"] as? String
+    let blocked = scope == "blockedContact"
+    guard !blocked || (target?.isEmpty == false && reference == nil) else { throw Failure.invalid }
+    let inboxScope = blocked ? "contact" : scope
+    let all = scope == nil && target == nil && reference == nil
     epoch += 1
-    if !["scope", "target", "reference"].contains(where: { args[$0] is String }) {
+    if all {
       generation = UUID().uuidString
       preferences.set(generation, forKey: "nonet.notification.generation")
-      try alarms.purge(owner: owner)
+      try alarms.purge(owner: account)
       let open = try directory().appendingPathComponent("open.json")
       if FileManager.default.fileExists(atPath: open.path) { try FileManager.default.removeItem(at: open) }
-      let barrier = generation, account = owner
-      // Context-free public alerts also belong to the erased history. Preserve
-      // notifications published after this barrier, including after a restart.
-      center.getDeliveredNotifications { values in
-        self.io.async {
-          guard self.generation == barrier, self.owner == account else { return }
-          let ids = values.filter {
-            $0.request.content.userInfo["nonetOwner"] as? String == account &&
-              $0.request.content.userInfo["nonetGeneration"] as? String != barrier
-          }.map { $0.request.identifier }
-          self.center.removeDeliveredNotifications(withIdentifiers: ids)
-        }
-      }
     }
-    var tags = Set<String>()
+    let barrier = generation
+    var tokens = Set<String>()
     for file in try files() {
-      guard let row = try read(file.deletingPathExtension().lastPathComponent),
-            let ctx = row["context"] as? [String: Any], ctx["owner"] as? String == owner else { continue }
-      if ["scope", "target", "reference"].contains(where: { args[$0] is String && args[$0] as? String != ctx[$0] as? String }) { continue }
-      if let tag = row["tag"] as? String { tags.insert(tag) }
+      let token = file.deletingPathExtension().lastPathComponent
+      guard let row = try read(token), let ctx = row["context"] as? [String: Any],
+            ctx["owner"] as? String == account,
+            inboxScope == nil || ctx["scope"] as? String == inboxScope,
+            target == nil || ctx["target"] as? String == target,
+            reference == nil || ctx["reference"] as? String == reference else { continue }
+      tokens.insert(token)
       try FileManager.default.removeItem(at: file)
     }
-    center.removeDeliveredNotifications(withIdentifiers: Array(tags))
-    center.removePendingNotificationRequests(withIdentifiers: Array(tags))
+    // A previous inbox row can share an identifier with a newer card in the
+    // same chat. Match the displayed capability or its original message.
+    let retired = tokens
+    removePreviews(account: account, matching: { request in
+      let info = request.content.userInfo
+      guard info["nonetOwner"] as? String == account else { return false }
+      if all && info["nonetGeneration"] as? String != barrier { return true }
+      if (info["nonetToken"] as? String).map(retired.contains) == true { return true }
+      guard !all, let previewScope = info["previewScope"] as? String else { return false }
+      if blocked && info["previewAuthor"] as? String == target { return true }
+      return (inboxScope == nil || previewScope == inboxScope) &&
+        (target == nil || info["previewTarget"] as? String == target) &&
+        (reference == nil || info["previewReference"] as? String == reference)
+    }, completion: completion)
   }
   private func feedback(_ token: String, _ text: String, state: Int) {
     guard !text.isEmpty, text.count <= 500 else { return }

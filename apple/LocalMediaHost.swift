@@ -70,11 +70,12 @@ extension LocalMediaPresentation {
   /// A recorder cannot adopt the monitor's disclosure, a retired session or a
   /// different recording nonce. Foreground is needed for acquisition only.
   func permitsRecording(_ key: Key, nonce: String, kind: RecordingKind = .audio,
-                        acquiring: Bool) -> Bool {
-    guard !closing, !detached, (!acquiring || pending == nil), releasing == nil,
+                        role: LocalMediaOwnership.Role = .listener, acquiring: Bool) -> Bool {
+    guard role == .listener || role == .voiceMemo,
+          !closing, !detached, (!acquiring || pending == nil), releasing == nil,
           recordingBody != nil, owner.current(key),
           let value = owner.snapshot, value.key === key,
-          value.role == .listener, value.active, value.presented,
+          value.role == role, value.active, value.presented,
           value.recording == nonce, value.recordingKind == kind else { return false }
     if acquiring && !platform.foreground { return false }
     return owner.current(key) && owner.ownsRecording(key, nonce: nonce, kind: kind)

@@ -86,6 +86,10 @@ import WebRTC
     }
   }
 
+  init(memo file: RecordingOutputFile, pcm: RecordingPcmQueue) {
+    worker = .audio(RecordingAacWorker(file: file, pcm: pcm))
+  }
+
   func start(prepared: @escaping @MainActor @Sendable (Bool) -> Void,
              closed: @escaping @MainActor @Sendable (RecordingFileClosed) -> Void) -> Bool {
     let ready: @Sendable (Bool) -> Void = { ready in

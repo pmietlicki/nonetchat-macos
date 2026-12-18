@@ -1,7 +1,6 @@
 @preconcurrency import AVFoundation
 import CoreFoundation
 import CoreVideo
-import CryptoKit
 import Darwin
 #if os(iOS)
 import Flutter
@@ -172,19 +171,7 @@ private final class AppleRecordingTexture: NSObject, FlutterTexture, @unchecked 
     binding: String, duration: Int) async -> Media? {
     guard file.prepare(), file.byteCount == bytes, file.matchesBinding(binding),
           RecordingContainer.hasOnlyLocalReferences(file) else { return nil }
-    var digest = SHA256(), offset = 0
-    while offset < bytes {
-      let capacity = min(bytes - offset, 64 * 1024)
-      var block = Data(count: capacity)
-      let size = block.withUnsafeMutableBytes { raw -> Int? in
-        guard let base = raw.baseAddress else { return nil }
-        return file.read(at: Int64(offset), into: base, count: capacity)
-      }
-      guard size == capacity else { return nil }
-      digest.update(data: block); offset += capacity
-    }
-    guard digest.finalize().map({ String(format: "%02x", $0) }).joined() == hash,
-          file.readingCurrent else { return nil }
+    guard file.matchesSHA256(hash, bytes: bytes) else { return nil }
     let loader = AppleRecordingAssetLoader(file: file)
     do {
       let tracks = try await loader.asset.loadTracks(withMediaType: .video)

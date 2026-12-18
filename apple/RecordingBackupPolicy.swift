@@ -8,20 +8,43 @@ import Glibc
 /// Backup metadata only. No recording, file creation, deletion or network API.
 /// The native root is derived independently, never granted by a Dart path.
 @MainActor final class RecordingBackupPolicy {
-  private let support: URL
+  private let support: URL?
   private let exclude: (URL) throws -> Void
   private let excluded: (URL) throws -> Bool
 
   init(support: URL, exclude: @escaping (URL) throws -> Void,
        excluded: @escaping (URL) throws -> Bool) {
-    self.support = support.resolvingSymlinksInPath().standardizedFileURL
+    self.support = try? Self.canonicalSupport(support)
     self.exclude = exclude
     self.excluded = excluded
+  }
+
+  private static func canonicalSupport(_ root: URL) throws -> URL {
+    guard root.isFileURL, !root.path.contains("\0") else {
+      throw CocoaError(.fileReadNoPermission)
+    }
+    // Match Dart's realpath. Foundation can remove a leading /private from
+    // an existing Apple path. Resolve only the independently supplied root.
+    let resolved = root.path.withCString { path in
+      var result: UnsafeMutablePointer<CChar>?
+      repeat { result = realpath(path, nil) } while result == nil && errno == EINTR
+      return result
+    }
+    guard let resolved else { throw CocoaError(.fileReadNoPermission) }
+    defer { free(resolved) }
+    guard let path = String(validatingCString: resolved) else {
+      throw CocoaError(.fileReadNoPermission)
+    }
+    return URL(fileURLWithPath: path, isDirectory: true)
   }
 
   #if os(iOS) || os(macOS)
   static func application() throws -> RecordingBackupPolicy {
     native(support: try applicationSupportDirectory())
+  }
+
+  static func recordingSupportDirectory() throws -> URL {
+    try canonicalSupport(applicationSupportDirectory())
   }
 
   static func applicationSupportDirectory() throws -> URL {
@@ -57,8 +80,7 @@ import Glibc
   /// until after the uncached metadata read. A replaced name never earns proof.
   /// This is not a filesystem lock against another process with our UID.
   func protect(path: String) throws -> String {
-    guard !path.contains("\0"), path.hasPrefix("/"),
-          URL(fileURLWithPath: path).standardizedFileURL.path == path else {
+    guard let support, !path.contains("\0"), path.hasPrefix("/") else {
       throw CocoaError(.fileReadNoPermission)
     }
     let base = support.appendingPathComponent("NoNetChatRecordings", isDirectory: true).path

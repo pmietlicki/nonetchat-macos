@@ -109,7 +109,7 @@ final class RecordingAacWorker: @unchecked Sendable {
     // positive interval. The indefinite/manual mode is passthrough-only.
     writer.preferredOutputSegmentInterval = CMTime(seconds: 6, preferredTimescale: 1)
     writer.delegate = sink // Immutable until writer destruction.
-    let settings = RecordingPcmSamples.aacSettings
+    let settings = RecordingPcmSamples.aacSettings(for: file.audioProfile)
     let input = AVAssetWriterInput(mediaType: .audio, outputSettings: settings,
       sourceFormatHint: samples.description)
     input.expectsMediaDataInRealTime = true
@@ -198,9 +198,11 @@ final class RecordingAacWorker: @unchecked Sendable {
 
 /// The actual copied interleaved PCM format accepted by either writer.
 struct RecordingPcmSamples {
-  static var aacSettings: [String: Any] {
-    [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 16_000,
-     AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 20_000]
+  static var aacSettings: [String: Any] { aacSettings(for: .monitor) }
+
+  static func aacSettings(for profile: RecordingAacProfile) -> [String: Any] {
+    [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: profile.sampleRate,
+     AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: profile.bitRate]
   }
   private let rate: Int, channels: Int
   private let format: AVAudioFormat

@@ -15,6 +15,7 @@ import AppKit
   private let host: LocalMediaHost
   private let receivedAudio: AppleRegisteredAudioSource?
   private let recording: AppleRecordingBridge
+  private let voiceMemos: AppleVoiceMemoBridge
   private var calls = 0
   private var detached = false
   var onDrained: (@MainActor () -> Void)?
@@ -28,6 +29,7 @@ import AppKit
     let nativeHost = LocalMediaHost(platform: presentation, clock: Self.continuousMs)
     host = nativeHost
     recording = AppleRecordingBridge(messenger: messenger, host: nativeHost, audio: receivedAudio, textures: textures)
+    voiceMemos = AppleVoiceMemoBridge(messenger: messenger, host: nativeHost)
     channel = FlutterMethodChannel(name: "fr.pmietlicki.nonetchat/local_media", binaryMessenger: messenger)
     connect()
   }
@@ -38,6 +40,7 @@ import AppKit
     let nativeHost = LocalMediaHost(platform: MacLocalMediaPresentation(), clock: Self.continuousMs)
     host = nativeHost
     recording = AppleRecordingBridge(messenger: messenger, host: nativeHost, audio: receivedAudio, textures: textures)
+    voiceMemos = AppleVoiceMemoBridge(messenger: messenger, host: nativeHost)
     channel = FlutterMethodChannel(name: "fr.pmietlicki.nonetchat/local_media", binaryMessenger: messenger)
     connect()
   }
@@ -53,11 +56,13 @@ import AppKit
   private func connect() {
     host.onStop = { [weak self] key in
       guard let self, !self.detached else { return }
+      if self.voiceMemos.nativeStop(key) { return }
       let channel = self.channel // Retain across a synchronous/reentrant SDK send.
       channel.invokeMethod("stop", arguments: ["token": key.token, "account": key.account])
     }
     host.onDrained = { [weak self] in self?.drained() }
     recording.onDrained = { [weak self] in self?.drained() }
+    voiceMemos.onDrained = { [weak self] in self?.drained() }
     channel.setMethodCallHandler { [weak self] call, result in
       Task { @MainActor in
         guard let self, !self.detached else { return }
@@ -110,7 +115,8 @@ import AppKit
     // present may fail before reserving anything (foreground/permission/copy).
     // Dart still owns a possibly partial native publication and must reconcile.
     if call.method == "release", !host.hasOwner { return nil }
-    guard let key = host.binding(token: token, account: account) else { return Self.failure() }
+    guard host.snapshot?.role != .voiceMemo,
+          let key = host.binding(token: token, account: account) else { return Self.failure() }
     switch call.method {
     case "capture": return await host.capture(key)
     case "active": return await host.active(key)
@@ -142,22 +148,24 @@ import AppKit
   }
 
   private func drained() {
-    guard !detached, calls == 0, host.isDrained, recording.isDrained else { return }
+    guard !detached, calls == 0, host.isDrained, recording.isDrained, voiceMemos.isDrained else { return }
     onDrained?()
   }
 
   func requestClose() -> Bool {
     let output = recording.requestClose()
+    let memos = voiceMemos.requestClose()
     let indication = host.requestClose()
-    return output && indication && calls == 0
+    return output && memos && indication && calls == 0
   }
   func cancelClose() -> Bool {
-    !detached && calls == 0 && host.isDrained && recording.isDrained &&
-      host.cancelClose() && recording.cancelClose()
+    !detached && calls == 0 && host.isDrained && recording.isDrained && voiceMemos.isDrained &&
+      host.cancelClose() && recording.cancelClose() && voiceMemos.cancelClose()
   }
 
   @discardableResult func detach() -> Bool {
-    guard calls == 0, recording.isDrained, host.detach(), recording.detach() else { return false }
+    guard calls == 0, recording.isDrained, voiceMemos.isDrained,
+          host.detach(), recording.detach(), voiceMemos.detach() else { return false }
     detached = true
     receivedAudio?.retire()
     channel.setMethodCallHandler(nil)
