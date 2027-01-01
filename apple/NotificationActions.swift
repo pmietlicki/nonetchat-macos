@@ -131,7 +131,7 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
 
   private enum Failure: Error { case invalid, full }
 
-  private static func localResetPending() -> Bool {
+  static func localResetPending() -> Bool {
     guard var support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
       return true
     }

@@ -5,6 +5,11 @@
       "sourceSha256": "d4750cf7c6bbdca0c73dea5157c03932cb095c0d66ab2745305fb184ba86a936",
       "transform": "copy"
     },
+    "apple/AppStoreLocalReceipt.swift": {
+      "sha256": "60428ecefa7f9ee8345f80257e2b38140bd146019d177ce344c890f92d230403",
+      "sourceSha256": "60428ecefa7f9ee8345f80257e2b38140bd146019d177ce344c890f92d230403",
+      "transform": "copy"
+    },
     "apple/AppleAacInspection.swift": {
       "sha256": "0defe9c867168b61a258b18ac700b5b5980d679c9942e8fae4291ccf6226de08",
       "sourceSha256": "0defe9c867168b61a258b18ac700b5b5980d679c9942e8fae4291ccf6226de08",
@@ -101,8 +106,8 @@
       "transform": "copy"
     },
     "apple/NotificationActions.swift": {
-      "sha256": "8d8305c96714ad23feee0fa58e800176daa34058ff88d9403eb299f653aab1b6",
-      "sourceSha256": "8d8305c96714ad23feee0fa58e800176daa34058ff88d9403eb299f653aab1b6",
+      "sha256": "be3fb8a34a2c742cf974f632000a6268306507571a8d9cfb66ba64e5216e8038",
+      "sourceSha256": "be3fb8a34a2c742cf974f632000a6268306507571a8d9cfb66ba64e5216e8038",
       "transform": "copy"
     },
     "apple/ReceivedAudioSources.swift": {
@@ -176,13 +181,13 @@
       "transform": "copy"
     },
     "macos/Flutter/GeneratedPluginRegistrant.swift": {
-      "sha256": "3f08a45570097064fc397b72737734e5ce3cf6b8dc7311476f41acad84f089cf",
-      "sourceSha256": "3f08a45570097064fc397b72737734e5ce3cf6b8dc7311476f41acad84f089cf",
+      "sha256": "8d0d17fe49a635e1cc2f2742cb0f1bf50a05b94ee4c6e33ccba68471a0e925f8",
+      "sourceSha256": "8d0d17fe49a635e1cc2f2742cb0f1bf50a05b94ee4c6e33ccba68471a0e925f8",
       "transform": "copy"
     },
     "macos/Runner.xcodeproj/project.pbxproj": {
-      "sha256": "15fdbd16d8d07c223dde0467eec5f8def21fb5d4a41ddea255eb9652831e7f11",
-      "sourceSha256": "15fdbd16d8d07c223dde0467eec5f8def21fb5d4a41ddea255eb9652831e7f11",
+      "sha256": "b83c5d8740fdd72ef67cadea1b985bb8f7e363c57b35341a6d85a7e6fc5d53ed",
+      "sourceSha256": "b83c5d8740fdd72ef67cadea1b985bb8f7e363c57b35341a6d85a7e6fc5d53ed",
       "transform": "copy"
     },
     "macos/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist": {
@@ -286,8 +291,8 @@
       "transform": "copy"
     },
     "macos/Runner/MainFlutterWindow.swift": {
-      "sha256": "861f49325b45cdee6128c325811d3d872d1ca127682414e5bedd93ad5c74f740",
-      "sourceSha256": "861f49325b45cdee6128c325811d3d872d1ca127682414e5bedd93ad5c74f740",
+      "sha256": "75ab3d7a0fac550d8712fca899757c557a3deca6d4455c2673f058af86c122b0",
+      "sourceSha256": "75ab3d7a0fac550d8712fca899757c557a3deca6d4455c2673f058af86c122b0",
       "transform": "copy"
     },
     "macos/Runner/PrivacyInfo.xcprivacy": {
@@ -883,6 +888,6 @@
   },
   "platform": "macos",
   "schema": 1,
-  "sourceRevision": "04653f2cf6c7c764320ac48d0407f56de51786e7",
-  "version": "0.5.5"
+  "sourceRevision": "14fb3528679663d74c635fcd1b12f9af0e578bf1",
+  "version": "0.6.0"
 }

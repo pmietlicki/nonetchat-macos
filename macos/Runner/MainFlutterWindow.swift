@@ -39,7 +39,15 @@ class MainFlutterWindow: NSWindow {
     AppleFastLanePlugin.register(with: flutterViewController.registrar(forPlugin: "NoNetChatAppleFastLane"))
     let storage = FlutterMethodChannel(name: "com.nonetchat/native_utils",
       binaryMessenger: flutterViewController.engine.binaryMessenger)
-    storage.setMethodCallHandler { call, result in
+    storage.setMethodCallHandler { [weak self] call, result in
+      if call.method == "shareText" {
+        result(self?.shareInvitation(call.arguments) ?? false)
+        return
+      }
+      if call.method == "hasAppStoreReceipt" {
+        result(AppStoreLocalReceipt.exists(at: Bundle.main.appStoreReceiptURL))
+        return
+      }
       let deferred = DeferredPrekeyFiles.handles(call.method)
       guard call.method == "privateTemporaryDirectory" || deferred else {
         result(FlutterMethodNotImplemented)
@@ -108,6 +116,24 @@ class MainFlutterWindow: NSWindow {
 
   @objc private func talkieWindowLost(_ notification: Notification) {
     talkieOutput?.stop()
+  }
+
+  private func shareInvitation(_ arguments: Any?) -> Bool {
+    guard NSApp.isActive, isVisible, isKeyWindow, !closingWindow, lockWindowCover == nil,
+          let view = contentViewController?.view, view.window === self,
+          let args = arguments as? [String: Any],
+          let text = args["text"] as? String, !text.isEmpty,
+          let bounds = args["anchor"] as? [String: Double],
+          let x = bounds["x"], let y = bounds["y"],
+          let width = bounds["width"], let height = bounds["height"],
+          [x, y, width, height].allSatisfy(\.isFinite), width > 0, height > 0 else { return false }
+    let source = CGRect(x: x, y: y, width: width, height: height)
+    let viewY = view.isFlipped ? view.bounds.minY + source.minY : view.bounds.maxY - source.maxY
+    let anchor = CGRect(x: view.bounds.minX + source.minX, y: viewY,
+      width: source.width, height: source.height).intersection(view.bounds)
+    guard !anchor.isEmpty else { return false }
+    NSSharingServicePicker(items: [text]).show(relativeTo: anchor, of: view, preferredEdge: .minY)
+    return true
   }
 
   private func removeLockWindowCover() {

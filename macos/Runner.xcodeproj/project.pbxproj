@@ -38,6 +38,7 @@
 		64C10B9D40DEE08F6BB40B15 /* MacLocalMediaPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EB193AAACF75D5674FA726C /* MacLocalMediaPresentation.swift */; };
 		F6339F525E9059147D78F90B /* RecordingBackupPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48BE734BC25811EA348E2C4D /* RecordingBackupPolicy.swift */; };
 		097E35B3801D4F90A163CB04 /* DeferredPrekeyFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D137CF82B8470B96E71453 /* DeferredPrekeyFiles.swift */; };
+		D63F953B2C054DBD91B51FE7 /* AppStoreLocalReceipt.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78164DE41DA4339B57680E9 /* AppStoreLocalReceipt.swift */; };
 		C80BB34B64B39B18930EA3BE /* ReceivedAudioSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2A3BA6D073D33C929B4BC09 /* ReceivedAudioSources.swift */; };
 		D3DCC3E039AA374113B79FA9 /* AppleReceivedAudioSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C5818CBA57DFD8A66730DDF /* AppleReceivedAudioSources.swift */; };
 		64BF75FFF8888BEE734C0078 /* RegisteredPluginSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3614D3C7580B67A44CE86610 /* RegisteredPluginSource.swift */; };
@@ -166,6 +167,7 @@
 		8EB193AAACF75D5674FA726C /* MacLocalMediaPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MacLocalMediaPresentation.swift; path = "../apple/MacLocalMediaPresentation.swift"; sourceTree = SOURCE_ROOT; };
 		48BE734BC25811EA348E2C4D /* RecordingBackupPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../apple/RecordingBackupPolicy.swift; sourceTree = "<group>"; };
 		A5D137CF82B8470B96E71453 /* DeferredPrekeyFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../apple/DeferredPrekeyFiles.swift; sourceTree = "<group>"; };
+		A78164DE41DA4339B57680E9 /* AppStoreLocalReceipt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../../apple/AppStoreLocalReceipt.swift; sourceTree = "<group>"; };
 		D2A3BA6D073D33C929B4BC09 /* ReceivedAudioSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReceivedAudioSources.swift; path = "../apple/ReceivedAudioSources.swift"; sourceTree = SOURCE_ROOT; };
 		5C5818CBA57DFD8A66730DDF /* AppleReceivedAudioSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleReceivedAudioSources.swift; path = "../apple/AppleReceivedAudioSources.swift"; sourceTree = SOURCE_ROOT; };
 		3614D3C7580B67A44CE86610 /* RegisteredPluginSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RegisteredPluginSource.swift; path = "../apple/RegisteredPluginSource.swift"; sourceTree = SOURCE_ROOT; };
@@ -287,6 +289,7 @@
 				48BE734BC25811EA348E2C4D /* RecordingBackupPolicy.swift */,
 				88B2F005D3F244FBB7C48915 /* Private Internet curve */,
 				A5D137CF82B8470B96E71453 /* DeferredPrekeyFiles.swift */,
+				A78164DE41DA4339B57680E9 /* AppStoreLocalReceipt.swift */,
 				CEF008CD4C56C55DF407CFDC /* RecordingOutputFile.swift */,
 				AB1A8249F28EC7B2DF735A14 /* RecordingAacWorker.swift */,
 				2DB7D49DC8DC061D529CA1FF /* RecordingVideoWorker.swift */,
@@ -548,6 +551,7 @@
 				F6339F525E9059147D78F90B /* RecordingBackupPolicy.swift in Sources */,
 				6D05698CDDF44805844BF0DC /* Private Internet curve in Sources */,
 				097E35B3801D4F90A163CB04 /* DeferredPrekeyFiles.swift in Sources */,
+				D63F953B2C054DBD91B51FE7 /* AppStoreLocalReceipt.swift in Sources */,
 				C471172A9A0ADE63CD805C62 /* RecordingOutputFile.swift in Sources */,
 				03CA66C58DDFB7EA070D809A /* RecordingAacWorker.swift in Sources */,
 				F56AF9D7234216BEA2E6A759 /* RecordingVideoWorker.swift in Sources */,
